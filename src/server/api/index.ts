@@ -105,9 +105,21 @@ apiRouter.use(json({
   },
 }));
 
-// Inicializa DB + seed
-getDb();
-seedIfEmpty();
+/* ============================ Inicialização do banco ============================ */
+/**
+ * Inicializa o JsonStore e executa o seed (idempotente). Chamada pelo
+ * servidor (server.ts) no carregamento da API, ANTES de montar as rotas.
+ *
+ * NÃO é executada em escopo de módulo: importar este arquivo deve ser livre
+ * de efeitos colaterais — os testes importam os routers aqui exportados e
+ * criam o próprio banco em diretório temporário (tests/setup.ts). A chamada
+ * eager anterior fazia qualquer import tocar `<repo>/data`, disputando o
+ * lock do JsonStore com outros workers do Vitest e com o servidor em dev.
+ */
+export function inicializarBanco(): void {
+  getDb();
+  seedIfEmpty();
+}
 
 /* ============================ Rotas ============================ */
 apiRouter.use('/auth', authRouter);

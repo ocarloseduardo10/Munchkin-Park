@@ -72,7 +72,10 @@ let apiLoadPromise: Promise<void> | null = null;
 async function ensureApi(): Promise<void> {
   if (!apiLoadPromise) {
     apiLoadPromise = import('./server/api/index')
-      .then(({ apiRouter }) => {
+      .then(({ apiRouter, inicializarBanco }) => {
+        // Inicializa JsonStore + seed ANTES de montar as rotas: nenhuma
+        // requisição alcança a API com o banco não preparado.
+        inicializarBanco();
         app.use('/api', apiRouter);
       })
       .catch((error: unknown) => {
