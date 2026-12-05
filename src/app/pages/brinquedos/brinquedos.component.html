@@ -1,0 +1,94 @@
+<app-page-hero
+  etiqueta="Atrações"
+  titulo="Brinquedos"
+  subtitulo="Algum desses abaixo é o seu favorito? Acompanhe as novidades sobre cada atração."
+/>
+
+<!-- Filtro por tag -->
+<section class="bg-cream py-10 sm:py-12">
+  <div class="container-app">
+    <div class="flex flex-wrap items-center gap-2.5">
+      <span class="text-sm font-semibold text-ink-700">Filtrar:</span>
+      <button
+        class="chip transition"
+        [class]="filtroTag() === null ? 'bg-brand-500 text-white' : 'bg-ink-800/5 text-ink-700'"
+        (click)="limpar()"
+      >Todos</button>
+      @for (t of tags(); track t) {
+        <button
+          class="chip transition"
+          [class]="filtroTag() === t ? 'bg-brand-500 text-white' : 'bg-ink-800/5 text-ink-700'"
+          (click)="filtrar(t)"
+        >{{ t }}</button>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="bg-white pb-14 pt-2 sm:pb-20">
+  <div class="container-app">
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      @for (b of filtrados(); track b.id) {
+        <article class="card group flex flex-col overflow-hidden">
+          <div class="relative aspect-[4/3] overflow-hidden">
+            <img [src]="b.img" [alt]="b.nome" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
+            <div class="absolute inset-0 bg-gradient-to-t from-ink-900/70 via-ink-900/10 to-transparent"></div>
+            <span
+              class="chip absolute left-3 top-3 backdrop-blur"
+              [class.bg-cta-500]="b.status === 'operante'"
+              [class.text-white]="b.status === 'operante'"
+              [class.bg-gold-500]="b.status !== 'operante'"
+              [class.text-ink-900]="b.status !== 'operante'"
+            >
+              <app-icon name="check-circle" [size]="14" /> {{ statusTexto(b.status) }}
+            </span>
+            @if (b.adrenalina; as ad) {
+              <div class="absolute right-3 top-3 flex gap-0.5 rounded-full bg-ink-900/70 px-2 py-1 backdrop-blur">
+                @for (s of [1,2,3]; track s) {
+                  <app-icon name="star" [size]="14" [class.text-gold-500]="s <= ad" [class.opacity-30]="s > ad" />
+                }
+              </div>
+            }
+            <h3 class="absolute bottom-3 left-4 right-4 font-display text-xl font-bold text-white drop-shadow">{{ b.nome }}</h3>
+          </div>
+          <div class="flex flex-1 flex-col p-5">
+            <p class="text-sm text-ink-800/70">{{ b.descricao }}</p>
+            @if (b.ultimaManutencao) {
+              <p class="mt-3 flex items-center gap-2 text-xs text-ink-800/50">
+                <app-icon name="check-circle" [size]="14" class="text-cta-600" />
+                Última manutenção: {{ b.ultimaManutencao | dataBr }}
+              </p>
+            }
+            @if (b.tags; as tags) {
+              <div class="mt-4 flex flex-wrap gap-1.5">
+                @for (t of tags; track t) {
+                  <span class="chip bg-ink-800/5 text-ink-700">{{ t }}</span>
+                }
+              </div>
+            }
+          </div>
+        </article>
+      } @empty {
+        <p class="col-span-full py-16 text-center text-ink-800/50">Nenhum brinquedo encontrado para esse filtro.</p>
+      }
+    </div>
+
+    <!-- Outros brinquedos -->
+    <div class="mt-12 rounded-3xl bg-ink-800 p-8 text-white sm:p-12">
+      <div class="text-center">
+        <h3 class="font-display text-2xl font-bold sm:text-3xl">E muito mais esperando por você</h3>
+        <p class="mx-auto mt-3 max-w-2xl text-white/60">Outras atrações que fazem parte do Munchkin Park.</p>
+      </div>
+      <div class="mt-6 flex flex-wrap justify-center gap-2.5">
+        @for (nome of outros; track nome) {
+          <span class="chip border border-white/15 bg-white/5 text-white/80">{{ nome }}</span>
+        }
+      </div>
+      <div class="mt-8 text-center">
+        <a routerLink="/ingressos" class="btn-primary btn-lg inline-flex">
+          Garantir meu ingresso <app-icon name="arrow-right" [size]="20" />
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

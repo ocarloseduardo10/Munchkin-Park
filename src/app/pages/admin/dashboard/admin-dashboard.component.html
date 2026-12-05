@@ -1,0 +1,114 @@
+<div class="space-y-6">
+  <!-- Título -->
+  <div>
+    <h1 class="font-display text-2xl font-bold text-ink-900">Dashboard</h1>
+    <p class="text-sm text-ink-800/60">Visão geral das operações do parque.</p>
+  </div>
+
+  <!-- Cards de resumo -->
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    @if (resumo(); as r) {
+      <div class="rounded-2xl border border-ink-800/10 bg-white p-5 shadow-sm">
+        <div class="flex items-center gap-3">
+          <span class="grid h-11 w-11 place-items-center rounded-xl bg-green-500/10 text-green-600">
+            <app-icon name="dollar" [size]="22" />
+          </span>
+          <div>
+            <p class="text-xs font-medium text-ink-800/50">Faturamento hoje</p>
+            <p class="font-display text-xl font-bold text-ink-900">{{ r.faturamentoHojeCentavos | real }}</p>
+            @if (r.pedidosAguardandoPagamento > 0) {
+              <p class="mt-0.5 text-[11px] font-medium text-amber-600">
+                {{ r.pedidosAguardandoPagamento }} aguardando pagamento (não incluídos)
+              </p>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-ink-800/10 bg-white p-5 shadow-sm">
+        <div class="flex items-center gap-3">
+          <span class="grid h-11 w-11 place-items-center rounded-xl bg-brand-500/10 text-brand-600">
+            <app-icon name="trending-up" [size]="22" />
+          </span>
+          <div>
+            <p class="text-xs font-medium text-ink-800/50">Faturamento mês</p>
+            <p class="font-display text-xl font-bold text-ink-900">{{ r.faturamentoMesCentavos | real }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-ink-800/10 bg-white p-5 shadow-sm">
+        <div class="flex items-center gap-3">
+          <span class="grid h-11 w-11 place-items-center rounded-xl bg-magic-500/10 text-magic-600">
+            <app-icon name="ticket" [size]="22" />
+          </span>
+          <div>
+            <p class="text-xs font-medium text-ink-800/50">Ingressos vendidos</p>
+            <p class="font-display text-xl font-bold text-ink-900">{{ r.totalIngressosVendidos }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-ink-800/10 bg-white p-5 shadow-sm">
+        <div class="flex items-center gap-3">
+          <span class="grid h-11 w-11 place-items-center rounded-xl bg-cta-500/10 text-cta-600">
+            <app-icon name="users" [size]="22" />
+          </span>
+          <div>
+            <p class="text-xs font-medium text-ink-800/50">Clientes</p>
+            <p class="font-display text-xl font-bold text-ink-900">{{ r.totalUsuarios }}</p>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Gráfico de faturamento (barras CSS) -->
+  <div class="rounded-2xl border border-ink-800/10 bg-white p-6 shadow-sm">
+    <h2 class="font-display text-lg font-semibold text-ink-900">Faturamento (30 dias)</h2>
+    @if (carregando()) {
+      <div class="flex items-center justify-center gap-2 py-12 text-ink-800/40">
+        <app-icon name="refresh" [size]="20" class="animate-spin" /> Carregando...
+      </div>
+    } @else if (faturamento().length === 0) {
+      <div class="py-12 text-center text-sm text-ink-800/40">Sem dados de faturamento ainda.</div>
+    } @else {
+      <div class="mt-6 flex h-40 items-end gap-1">
+        @for (dia of faturamento(); track dia.data) {
+          <div class="flex flex-1 flex-col items-center gap-1">
+            <div
+              class="w-full rounded-t bg-brand-500 transition-all hover:bg-brand-600"
+              [style.height.%]="maxFaturamentoCentavos() > 0 ? (dia.totalCentavos / maxFaturamentoCentavos()) * 100 : 0"
+              [style.minHeight.px]="dia.totalCentavos > 0 ? 4 : 0"
+              [title]="dia.data + ': R$ ' + (dia.totalCentavos / 100).toFixed(2)"
+            ></div>
+          </div>
+        }
+      </div>
+      <div class="mt-2 flex justify-between text-[10px] text-ink-800/40">
+        <span>30 dias atrás</span>
+        <span>Hoje</span>
+      </div>
+    }
+  </div>
+
+  <!-- Produtos mais vendidos -->
+  <div class="rounded-2xl border border-ink-800/10 bg-white p-6 shadow-sm">
+    <h2 class="font-display text-lg font-semibold text-ink-900">Produtos mais vendidos</h2>
+    @if (produtos().length === 0) {
+      <div class="py-12 text-center text-sm text-ink-800/40">Sem vendas registradas ainda.</div>
+    } @else {
+      <div class="mt-4 space-y-3">
+        @for (p of produtos(); track p.nome) {
+          <div class="flex items-center justify-between gap-4">
+            <div class="min-w-0 flex-1">
+              <p class="truncate font-medium text-ink-800">{{ p.nome }}</p>
+              <p class="text-xs text-ink-800/50">{{ p.quantidade }} unidades vendidas</p>
+            </div>
+            <span class="font-display font-bold text-brand-600">{{ p.receitaCentavos | real }}</span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

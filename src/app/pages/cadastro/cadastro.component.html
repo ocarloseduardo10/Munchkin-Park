@@ -1,0 +1,143 @@
+<section class="bg-ink-800 pt-28 pb-10 text-white sm:pt-32">
+  <div class="container-app">
+    <span class="chip bg-brand-500/20 text-brand-300">Conta</span>
+    <h1 class="mt-3 font-display text-3xl font-bold sm:text-4xl">Cadastre-se</h1>
+    <p class="mt-2 text-white/60">Crie sua conta de cliente e comece a aproveitar o Munchkin Park.</p>
+  </div>
+</section>
+
+<section class="bg-cream py-12 sm:py-16">
+  <div class="container-app max-w-3xl">
+    <form [formGroup]="form" (ngSubmit)="cadastrar()" class="space-y-8" novalidate>
+
+      @if (erro(); as msgErro) {
+        <div class="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3" role="alert" aria-live="assertive">
+          <app-icon name="x-circle" [size]="18" class="mt-0.5 shrink-0 text-red-500" />
+          <p class="text-sm font-medium text-red-600">{{ msgErro }}</p>
+        </div>
+      }
+
+      <!-- Dados pessoais -->
+      <fieldset class="card p-6 sm:p-8">
+        <legend class="font-display text-lg font-semibold">Dados pessoais</legend>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <div class="sm:col-span-2">
+            <label class="field-label" for="nome">Nome completo *</label>
+            <input id="nome" class="field" formControlName="nome" placeholder="Seu nome" autocomplete="name" maxlength="37" />
+            @if (invalido('nome')) { <p class="mt-1 text-sm text-red-500">Informe seu nome (mínimo 2 caracteres).</p> }
+          </div>
+          <div>
+            <label class="field-label" for="email">E-mail *</label>
+            <input id="email" type="email" class="field" formControlName="email" placeholder="seu@email.com" autocomplete="email" />
+            @if (invalido('email')) { <p class="mt-1 text-sm text-red-500">E-mail inválido.</p> }
+          </div>
+          <div>
+            <label class="field-label" for="dtnasc">Data de nascimento *</label>
+            <input id="dtnasc" type="date" class="field" formControlName="dtnasc" />
+            @if (invalido('dtnasc')) { <p class="mt-1 text-sm text-red-500">Informe sua data de nascimento.</p> }
+          </div>
+          <div class="sm:col-span-2">
+            <span class="field-label">Sexo *</span>
+            <div class="mt-2 flex gap-3">
+              <label class="flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 text-sm transition" [class]="form.controls.sexo.value === 'M' ? 'border-brand-500 bg-brand-50' : 'border-ink-800/15'">
+                <input type="radio" formControlName="sexo" value="M" class="accent-brand-500" /> Masculino
+              </label>
+              <label class="flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 text-sm transition" [class]="form.controls.sexo.value === 'F' ? 'border-brand-500 bg-brand-50' : 'border-ink-800/15'">
+                <input type="radio" formControlName="sexo" value="F" class="accent-brand-500" /> Feminino
+              </label>
+            </div>
+            @if (invalido('sexo')) { <p class="mt-1 text-sm text-red-500">Selecione uma opção.</p> }
+          </div>
+          <div>
+            <label class="field-label" for="cpf">CPF *</label>
+            <input id="cpf" class="field" formControlName="cpf" placeholder="000.000.000-00" maxlength="14" inputmode="numeric" autocomplete="off" (input)="onCpfInput($event)" />
+            @if (invalido('cpf')) { <p class="mt-1 text-sm text-red-500">CPF inválido — use o formato 000.000.000-00 (com dígitos verificadores válidos).</p> }
+          </div>
+          <div>
+            <label class="field-label" for="telefone">Telefone *</label>
+            <input id="telefone" class="field" formControlName="telefone" placeholder="(00)0-0000-0000" maxlength="16" inputmode="numeric" autocomplete="tel" (input)="onTelefoneInput($event)" />
+            @if (invalido('telefone')) { <p class="mt-1 text-sm text-red-500">Informe seu telefone — DDD + número: (00)0-0000-0000.</p> }
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Endereço -->
+      <fieldset class="card p-6 sm:p-8">
+        <legend class="font-display text-lg font-semibold">Endereço</legend>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <div class="sm:col-span-2">
+            <label class="field-label" for="ende">Endereço *</label>
+            <input id="ende" class="field" formControlName="ende" placeholder="Rua, número" autocomplete="street-address" />
+            @if (invalido('ende')) { <p class="mt-1 text-sm text-red-500">Informe seu endereço.</p> }
+          </div>
+          <div>
+            <label class="field-label" for="bairro">Bairro *</label>
+            <input id="bairro" class="field" formControlName="bairro" />
+            @if (invalido('bairro')) { <p class="mt-1 text-sm text-red-500">Obrigatório.</p> }
+          </div>
+          <div>
+            <label class="field-label" for="cidade">Cidade *</label>
+            <input id="cidade" class="field" formControlName="cidade" />
+            @if (invalido('cidade')) { <p class="mt-1 text-sm text-red-500">Obrigatório.</p> }
+          </div>
+          <div>
+            <label class="field-label" for="estado">Estado *</label>
+            <select id="estado" class="field" formControlName="estado">
+              <option value="">Selecione</option>
+              @for (uf of estados; track uf) { <option [value]="uf">{{ uf }}</option> }
+            </select>
+            @if (invalido('estado')) { <p class="mt-1 text-sm text-red-500">Selecione o estado.</p> }
+          </div>
+          <div>
+            <label class="field-label" for="pais">País *</label>
+            <input id="pais" class="field" formControlName="pais" />
+            @if (invalido('pais')) { <p class="mt-1 text-sm text-red-500">Obrigatório.</p> }
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Segurança -->
+      <fieldset class="card p-6 sm:p-8">
+        <legend class="font-display text-lg font-semibold">Segurança</legend>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="field-label" for="senha">Senha *</label>
+            <div class="relative">
+              <input id="senha" [type]="mostrarSenha() ? 'text' : 'password'" class="field pr-12" formControlName="senha" placeholder="8 a 20 caracteres" autocomplete="new-password" />
+              <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center rounded-lg text-ink-800/50 hover:bg-ink-800/5" (click)="alternarSenha()">
+                <app-icon [name]="mostrarSenha() ? 'eye-off' : 'eye'" [size]="18" />
+              </button>
+            </div>
+            <p class="mt-1 text-xs text-ink-800/50">De 8 a 20 caracteres, com letras e números.</p>
+            @if (invalido('senha')) { <p class="mt-1 text-sm text-red-500">Senha inválida.</p> }
+          </div>
+          <div>
+            <label class="field-label" for="confirmarSenha">Confirmar senha *</label>
+            <input id="confirmarSenha" [type]="mostrarSenha() ? 'text' : 'password'" class="field" formControlName="confirmarSenha" autocomplete="new-password" />
+            @if (invalido('confirmarSenha')) { <p class="mt-1 text-sm text-red-500">Confirme sua senha.</p> }
+            @if (form.errors?.['senhasDiferentes']) { <p class="mt-1 text-sm text-red-500">As senhas não coincidem.</p> }
+          </div>
+          <div class="sm:col-span-2">
+            <label class="flex cursor-pointer items-start gap-3 text-sm text-ink-800/70">
+              <input type="checkbox" formControlName="termos" class="mt-0.5 accent-brand-500" />
+              <span>Aceito os termos de uso e a política de privacidade do Munchkin Park.</span>
+            </label>
+            @if (invalido('termos')) { <p class="mt-1 text-sm text-red-500">Você precisa aceitar os termos.</p> }
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="flex flex-col gap-3 sm:flex-row sm:justify-end">
+        <button type="reset" class="btn-outline">Limpar campos</button>
+        <button type="submit" class="btn-primary btn-lg" [disabled]="enviando()">
+          @if (enviando()) { Cadastrando... } @else { Cadastrar <app-icon name="arrow-right" [size]="20" /> }
+        </button>
+      </div>
+    </form>
+
+    <p class="mt-6 text-center text-sm text-ink-800/60">
+      Já tem conta?
+      <a routerLink="/login" class="font-semibold text-brand-600 hover:underline">Entrar</a>
+    </p>
+  </div>
+</section>

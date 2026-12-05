@@ -1,0 +1,144 @@
+@if (user(); as u) {
+  <section class="bg-ink-800 pt-28 pb-10 text-white sm:pt-32">
+    <div class="container-app flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center gap-4">
+        <span class="grid h-16 w-16 place-items-center rounded-2xl bg-festive text-2xl font-bold shadow-glow">
+          {{ u.nome.charAt(0).toUpperCase() }}
+        </span>
+        <div>
+          <span class="chip bg-brand-500/20 text-brand-300">{{ perfilLabel[u.perfilId] }}</span>
+          <h1 class="mt-1 font-display text-2xl font-bold sm:text-3xl">{{ u.nome }}</h1>
+          <p class="text-sm text-white/60">{{ u.email }}</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a routerLink="/cliente/pedidos" class="btn-ghost btn-sm"><app-icon name="package" [size]="16" /> Meus pedidos</a>
+        <a routerLink="/meus-ingressos" class="btn-ghost btn-sm"><app-icon name="qr" [size]="16" /> Meus ingressos</a>
+        <a routerLink="/ingressos" class="btn-ghost btn-sm"><app-icon name="ticket" [size]="16" /> Comprar ingressos</a>
+        <button class="btn-sm flex items-center gap-2 rounded-full bg-red-500/15 px-5 py-2.5 font-semibold text-red-300 hover:bg-red-500/25" (click)="sair()">
+          <app-icon name="log-out" [size]="16" /> Sair
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-cream py-12 sm:py-16">
+    <div class="container-app max-w-3xl">
+      @if (carregando()) {
+        <div class="card flex items-center justify-center gap-3 p-12 text-ink-800/50">
+          <app-icon name="refresh" [size]="24" class="animate-spin" /> Carregando perfil...
+        </div>
+      } @else {
+        <div class="mb-6 rounded-2xl bg-white p-5">
+          <h2 class="font-display text-lg font-semibold">Configurações de conta</h2>
+          <p class="text-sm text-ink-800/60">Altere seus dados pessoais, de contato e senha.</p>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="salvar()" class="space-y-6" novalidate>
+          <fieldset class="card p-6 sm:p-8">
+            <legend class="font-display text-lg font-semibold">Dados pessoais</legend>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+              <div class="sm:col-span-2">
+                <label class="field-label" for="nome">Nome completo</label>
+                <input id="nome" class="field" formControlName="nome" />
+                @if (invalido('nome')) { <p class="mt-1 text-sm text-red-500">Nome muito curto.</p> }
+              </div>
+              <div>
+                <label class="field-label" for="email">E-mail</label>
+                <input id="email" type="email" class="field bg-ink-800/5" formControlName="email" readonly />
+                <p class="mt-1 text-xs text-ink-800/40">O e-mail não pode ser alterado.</p>
+              </div>
+              <div>
+                <label class="field-label" for="dtnasc">Nascimento</label>
+                <input id="dtnasc" type="date" class="field" formControlName="dtnasc" />
+              </div>
+              <div>
+                <span class="field-label">Sexo</span>
+                <div class="mt-2 flex gap-3">
+                  <label class="flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 text-sm" [class]="form.controls.sexo.value === 'M' ? 'border-brand-500 bg-brand-50' : 'border-ink-800/15'">
+                    <input type="radio" formControlName="sexo" value="M" class="accent-brand-500" /> Masculino
+                  </label>
+                  <label class="flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 text-sm" [class]="form.controls.sexo.value === 'F' ? 'border-brand-500 bg-brand-50' : 'border-ink-800/15'">
+                    <input type="radio" formControlName="sexo" value="F" class="accent-brand-500" /> Feminino
+                  </label>
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="cpf">CPF</label>
+                <input id="cpf" class="field" formControlName="cpf" maxlength="14" (input)="onCpfInput($event)" />
+              </div>
+              <div>
+                <label class="field-label" for="telefone">Telefone</label>
+                <input id="telefone" class="field" formControlName="telefone" maxlength="16" (input)="onTelefoneInput($event)" />
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="card p-6 sm:p-8">
+            <legend class="font-display text-lg font-semibold">Endereço</legend>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+              <div class="sm:col-span-2">
+                <label class="field-label" for="ende">Endereço</label>
+                <input id="ende" class="field" formControlName="ende" />
+              </div>
+              <div><label class="field-label" for="bairro">Bairro</label><input id="bairro" class="field" formControlName="bairro" /></div>
+              <div><label class="field-label" for="cidade">Cidade</label><input id="cidade" class="field" formControlName="cidade" /></div>
+              <div>
+                <label class="field-label" for="estado">Estado</label>
+                <select id="estado" class="field" formControlName="estado">
+                  <option value="">Selecione</option>
+                  @for (uf of estados; track uf) { <option [value]="uf">{{ uf }}</option> }
+                </select>
+              </div>
+              <div><label class="field-label" for="pais">País</label><input id="pais" class="field" formControlName="pais" /></div>
+            </div>
+          </fieldset>
+
+          <div class="flex justify-end gap-3">
+            <button type="submit" class="btn-primary btn-lg" [disabled]="enviando()">
+              @if (enviando()) { Salvando... } @else { Salvar alterações <app-icon name="check" [size]="20" /> }
+            </button>
+          </div>
+        </form>
+
+        <!-- Alterar senha (separado) -->
+        <form [formGroup]="senhaForm" (ngSubmit)="alterarSenha()" class="mt-6 space-y-4" novalidate>
+          <fieldset class="card p-6 sm:p-8">
+            <legend class="font-display text-lg font-semibold">Alterar senha</legend>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+              <div>
+                <label class="field-label" for="senhaAtual">Senha atual</label>
+                <div class="relative">
+                  <input id="senhaAtual" [type]="mostrarSenha() ? 'text' : 'password'" class="field pr-12" formControlName="senhaAtual" autocomplete="current-password" />
+                  <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center rounded-lg text-ink-800/50 hover:bg-ink-800/5" (click)="alternarSenha()">
+                    <app-icon [name]="mostrarSenha() ? 'eye-off' : 'eye'" [size]="18" />
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="novaSenha">Nova senha</label>
+                <input id="novaSenha" [type]="mostrarSenha() ? 'text' : 'password'" class="field" formControlName="novaSenha" autocomplete="new-password" placeholder="8-20 caracteres, letras e números" />
+                @if (senhaForm.controls.novaSenha.invalid && senhaForm.controls.novaSenha.touched) {
+                  <p class="mt-1 text-sm text-red-500">A senha deve ter letras e números (8-20 caracteres).</p>
+                }
+              </div>
+            </div>
+            <div class="mt-4 flex justify-end">
+              <button type="submit" class="btn-outline btn-sm">
+                <app-icon name="lock" [size]="16" /> Alterar senha
+              </button>
+            </div>
+          </fieldset>
+        </form>
+      }
+    </div>
+  </section>
+} @else {
+  <section class="grid min-h-[70vh] place-items-center bg-cream px-4 pt-20 text-center">
+    <div>
+      <h1 class="font-display text-2xl font-bold">Acesso restrito</h1>
+      <p class="mt-2 text-ink-800/60">Você precisa estar autenticado.</p>
+      <a routerLink="/login" class="btn-primary btn-lg mt-6 inline-flex">Entrar</a>
+    </div>
+  </section>
+}

@@ -1,0 +1,171 @@
+<header
+  class="fixed inset-x-0 top-0 z-50 transition-all duration-300"
+  [class.bg-transparent]="transparente()"
+  [class.bg-ink-800]="!transparente()"
+  [class.backdrop-blur]="!transparente()"
+  [class.shadow-lg]="scrolled() || !isHome()"
+>
+  <nav class="container-app flex h-16 items-center justify-between lg:h-20">
+    <!-- Marca -->
+    <a routerLink="/home" class="group flex items-center gap-2.5 text-white" aria-label="Munchkin Park — início">
+      <span
+        class="grid h-9 w-9 place-items-center rounded-xl bg-festive text-sm font-bold shadow-glow transition-transform group-hover:scale-105 lg:h-10 lg:w-10"
+      >MP</span>
+      <span class="font-display text-lg font-bold tracking-tight sm:text-xl">
+        Munchkin<span class="text-brand-400">Park</span>
+      </span>
+    </a>
+
+    <!-- Menu desktop -->
+    <div class="hidden items-center gap-7 lg:flex">
+      <a routerLink="/sobre" routerLinkActive="nav-link-active" class="nav-link" [routerLinkActiveOptions]="{ exact: false }">Sobre</a>
+      <a routerLink="/contatos" routerLinkActive="nav-link-active" class="nav-link">Contatos</a>
+      <a routerLink="/info" routerLinkActive="nav-link-active" class="nav-link">Informações</a>
+      <a routerLink="/brinquedos" routerLinkActive="nav-link-active" class="nav-link">Brinquedos</a>
+      <a routerLink="/mapa" routerLinkActive="nav-link-active" class="nav-link">Mapa</a>
+
+      <!-- Dropdown Loja -->
+      <div class="group relative">
+        <button
+          class="nav-link flex items-center gap-1"
+          [class.nav-link-active]="lojaAtivo()"
+          aria-haspopup="true"
+        >
+          Loja
+          <app-icon name="chevron-down" [size]="16" class="transition-transform group-hover:rotate-180" />
+        </button>
+        <div
+          class="invisible absolute left-1/2 top-full z-50 mt-2 w-52 -translate-x-1/2 opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+        >
+          <div class="overflow-hidden rounded-2xl border border-white/10 bg-ink-800/95 p-2 shadow-xl backdrop-blur">
+            <a routerLink="/camisetas" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/80 transition hover:bg-white/10 hover:text-white">
+              <app-icon name="shirt" [size]="18" class="text-brand-400" /> Camisetas
+            </a>
+            <a routerLink="/ingressos" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/80 transition hover:bg-white/10 hover:text-white">
+              <app-icon name="ticket" [size]="18" class="text-magic-400" /> Ingressos
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ações à direita -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- Carrinho -->
+      <a
+        routerLink="/carrinho"
+        class="relative grid h-10 w-10 place-items-center rounded-xl text-white transition hover:bg-white/10"
+        aria-label="Carrinho"
+      >
+        <app-icon name="cart" [size]="22" />
+        @if (cart.quantidadeTotal() > 0) {
+          <span class="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-brand-500 px-1 text-[11px] font-bold text-white ring-2 ring-ink-800">
+            {{ cart.quantidadeTotal() }}
+          </span>
+        }
+      </a>
+
+      <!-- Usuário -->
+      @if (auth.isAuthenticated()) {
+        <div class="group relative hidden sm:block">
+          <button
+            class="flex items-center gap-2 rounded-xl px-2 py-1.5 text-white transition hover:bg-white/10"
+            aria-haspopup="true"
+          >
+            <span class="grid h-8 w-8 place-items-center rounded-full bg-festive text-xs font-bold">
+              {{ inicial() }}
+            </span>
+            <app-icon name="chevron-down" [size]="16" class="transition-transform group-hover:rotate-180" />
+          </button>
+          <div class="invisible absolute right-0 top-full z-50 mt-2 w-60 opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+            <div class="overflow-hidden rounded-2xl border border-white/10 bg-ink-800/95 p-2 shadow-xl backdrop-blur">
+              <div class="border-b border-white/10 px-3 py-2.5">
+                <p class="truncate text-sm font-semibold text-white">{{ auth.user()?.nome }}</p>
+                <p class="truncate text-xs text-white/50">{{ auth.user()?.email }}</p>
+                <span class="chip mt-2 bg-brand-500/15 text-brand-300">{{ perfilLabel[auth.user()!.perfilId] }}</span>
+              </div>
+              @if (auth.isAdmin()) {
+                <a routerLink="/admin" class="mt-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/80 transition hover:bg-white/10 hover:text-white">
+                  <app-icon name="home" [size]="18" /> Painel Admin
+                </a>
+              } @else {
+                <a routerLink="/cliente" class="mt-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/80 transition hover:bg-white/10 hover:text-white">
+                  <app-icon name="user" [size]="18" /> Minha Conta
+                </a>
+              }
+              <a routerLink="/cliente/pedidos" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/80 transition hover:bg-white/10 hover:text-white">
+                <app-icon name="package" [size]="18" /> Meus Pedidos
+              </a>
+              <a routerLink="/meus-ingressos" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/80 transition hover:bg-white/10 hover:text-white">
+                <app-icon name="qr" [size]="18" /> Meus Ingressos
+              </a>
+              <button (click)="logout()" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-red-300 transition hover:bg-red-500/15">
+                <app-icon name="log-out" [size]="18" /> Sair
+              </button>
+            </div>
+          </div>
+        </div>
+      } @else {
+        <a routerLink="/login" class="btn-ghost btn-sm hidden sm:inline-flex">Login</a>
+        <a routerLink="/cadastro" class="btn-primary btn-sm hidden sm:inline-flex">Cadastrar</a>
+      }
+
+      <!-- Hamburguer mobile -->
+      <button
+        class="grid h-10 w-10 place-items-center rounded-xl text-white transition hover:bg-white/10 lg:hidden"
+        (click)="toggleMobile()"
+        [attr.aria-expanded]="mobileOpen()"
+        aria-label="Abrir menu"
+      >
+        <app-icon [name]="mobileOpen() ? 'close' : 'menu'" [size]="24" />
+      </button>
+    </div>
+  </nav>
+
+  <!-- Menu mobile -->
+  @if (mobileOpen()) {
+    <div class="border-t border-white/10 bg-ink-900/98 backdrop-blur lg:hidden">
+      <div class="container-app flex flex-col gap-1 py-4">
+        <a routerLink="/home" routerLinkActive="bg-white/10 text-white" class="rounded-xl px-4 py-3 font-medium text-white/80 transition hover:bg-white/5" (click)="closeMobile()">Início</a>
+        <a routerLink="/sobre" routerLinkActive="bg-white/10 text-white" class="rounded-xl px-4 py-3 font-medium text-white/80 transition hover:bg-white/5" (click)="closeMobile()">Sobre</a>
+        <a routerLink="/contatos" routerLinkActive="bg-white/10 text-white" class="rounded-xl px-4 py-3 font-medium text-white/80 transition hover:bg-white/5" (click)="closeMobile()">Contatos</a>
+        <a routerLink="/info" routerLinkActive="bg-white/10 text-white" class="rounded-xl px-4 py-3 font-medium text-white/80 transition hover:bg-white/5" (click)="closeMobile()">Informações</a>
+        <a routerLink="/brinquedos" routerLinkActive="bg-white/10 text-white" class="rounded-xl px-4 py-3 font-medium text-white/80 transition hover:bg-white/5" (click)="closeMobile()">Brinquedos</a>
+        <a routerLink="/mapa" routerLinkActive="bg-white/10 text-white" class="rounded-xl px-4 py-3 font-medium text-white/80 transition hover:bg-white/5" (click)="closeMobile()">Mapa</a>
+        <div class="my-1 h-px bg-white/10"></div>
+        <a routerLink="/camisetas" routerLinkActive="bg-white/10 text-white" class="flex items-center gap-3 rounded-xl px-4 py-3 font-medium text-white/80 transition hover:bg-white/5" (click)="closeMobile()">
+          <app-icon name="shirt" [size]="18" class="text-brand-400" /> Camisetas
+        </a>
+        <a routerLink="/ingressos" routerLinkActive="bg-white/10 text-white" class="flex items-center gap-3 rounded-xl px-4 py-3 font-medium text-white/80 transition hover:bg-white/5" (click)="closeMobile()">
+          <app-icon name="ticket" [size]="18" class="text-magic-400" /> Ingressos
+        </a>
+
+        <div class="my-2 h-px bg-white/10"></div>
+        @if (auth.isAuthenticated()) {
+          <div class="flex items-center gap-3 px-4 py-2">
+            <span class="grid h-9 w-9 place-items-center rounded-full bg-festive text-sm font-bold text-white">
+              {{ inicial() }}
+            </span>
+            <div class="min-w-0">
+              <p class="truncate text-sm font-semibold text-white">{{ auth.user()?.nome }}</p>
+              <p class="truncate text-xs text-white/50">{{ perfilLabel[auth.user()!.perfilId] }}</p>
+            </div>
+          </div>
+          @if (auth.isAdmin()) {
+            <a routerLink="/admin" class="rounded-xl px-4 py-3 font-medium text-white/80 transition hover:bg-white/5" (click)="closeMobile()">Painel Admin</a>
+          } @else {
+            <a routerLink="/cliente" class="rounded-xl px-4 py-3 font-medium text-white/80 transition hover:bg-white/5" (click)="closeMobile()">Minha Conta</a>
+          }
+          <a routerLink="/cliente/pedidos" class="rounded-xl px-4 py-3 font-medium text-white/80 transition hover:bg-white/5" (click)="closeMobile()">Meus Pedidos</a>
+          <a routerLink="/meus-ingressos" class="rounded-xl px-4 py-3 font-medium text-white/80 transition hover:bg-white/5" (click)="closeMobile()">Meus Ingressos</a>
+          <button (click)="logout()" class="flex items-center gap-2 rounded-xl px-4 py-3 font-medium text-red-300 transition hover:bg-red-500/15">
+            <app-icon name="log-out" [size]="18" /> Sair
+          </button>
+        } @else {
+          <a routerLink="/login" class="btn-ghost w-full justify-center" (click)="closeMobile()">Login</a>
+          <a routerLink="/cadastro" class="btn-primary w-full justify-center" (click)="closeMobile()">Cadastrar</a>
+        }
+      </div>
+    </div>
+  }
+</header>

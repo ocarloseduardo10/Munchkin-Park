@@ -1,0 +1,281 @@
+<!-- ============ HERO: carrossel de vídeos ============ -->
+<section class="relative h-[92vh] min-h-[560px] w-full overflow-hidden bg-ink-900">
+  @for (slide of slides; track slide.video; let i = $index) {
+    <div
+      class="absolute inset-0 transition-opacity duration-700"
+      [class.opacity-100]="ativo() === i"
+      [class.opacity-0]="ativo() !== i"
+      [class.pointer-events-none]="ativo() !== i"
+    >
+      <!-- CORREÇÃO: preload="none" em vídeos inativos; poster como capa -->
+      <video
+        #videoRef
+        class="h-full w-full object-cover"
+        [src]="slide.video"
+        [poster]="slide.poster"
+        [preload]="ativo() === i ? 'auto' : 'none'"
+        muted
+        loop
+        playsinline
+        aria-hidden="true"
+      ></video>
+      <div class="absolute inset-0 bg-gradient-to-b from-ink-900/50 via-ink-900/30 to-ink-900/85"></div>
+    </div>
+  }
+
+  <!-- Legenda -->
+  <div class="absolute inset-0 flex items-center">
+    <div class="container-app w-full">
+      <div class="max-w-2xl text-white">
+        <span class="chip bg-brand-500/25 text-brand-200 backdrop-blur">
+          <app-icon name="sparkles" [size]="14" /> Parque de Diversões
+        </span>
+        <h1 class="mt-4 font-display text-4xl font-bold leading-[1.05] drop-shadow-lg sm:text-6xl lg:text-7xl">
+          {{ slides[ativo()].titulo }}
+        </h1>
+        <p class="mt-5 max-w-xl text-lg text-white/85 drop-shadow sm:text-xl">
+          {{ slides[ativo()].texto }}
+        </p>
+        @if (slides[ativo()].cta; as cta) {
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a [routerLink]="cta.link" class="btn-primary btn-lg">
+              Comprar ingressos
+              <app-icon name="arrow-right" [size]="20" />
+            </a>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Controles -->
+  <button
+    class="absolute left-3 top-1/2 hidden -translate-y-1/2 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white backdrop-blur transition hover:bg-white/25 sm:grid"
+    (click)="anterior()"
+    aria-label="Slide anterior"
+  >
+    <app-icon name="chevron-right" [size]="22" class="rotate-180" />
+  </button>
+  <button
+    class="absolute right-3 top-1/2 hidden -translate-y-1/2 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white backdrop-blur transition hover:bg-white/25 sm:grid"
+    (click)="proximo()"
+    aria-label="Próximo slide"
+  >
+    <app-icon name="chevron-right" [size]="22" />
+  </button>
+
+  <!-- Indicadores + botão pausar -->
+  <div class="absolute bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-2">
+    @for (slide of slides; track slide.video; let i = $index) {
+      <button
+        class="h-2 rounded-full transition-all"
+        [class.w-8]="ativo() === i"
+        [class.bg-brand-500]="ativo() === i"
+        [class.w-2]="ativo() !== i"
+        [class.bg-white]="ativo() !== i"
+        [class.opacity-50]="ativo() !== i"
+        (click)="irPara(i)"
+        [attr.aria-label]="'Ir para slide ' + (i + 1)"
+      ></button>
+    }
+    <!-- Botão pausar (acessibilidade + controle do usuário) -->
+    <button
+      class="ml-2 grid h-7 w-7 place-items-center rounded-full bg-white/10 text-white backdrop-blur transition hover:bg-white/25"
+      (click)="togglePausar()"
+      [attr.aria-label]="pausado() ? 'Retomar carrossel' : 'Pausar carrossel'"
+      [attr.aria-pressed]="pausado()"
+    >
+      <app-icon [name]="pausado() ? 'play' : 'pause'" [size]="14" />
+    </button>
+  </div>
+</section>
+
+<!-- ============ DESTAQUES RÁPIDOS ============ -->
+<section class="bg-cream py-14 sm:py-20">
+  <div class="container-app">
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="card p-6 text-center">
+        <div class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-brand-500/10 text-brand-600"><app-icon name="ticket" [size]="24" /></div>
+        <h3 class="mt-4 font-display text-lg font-semibold">Ingressos</h3>
+        <p class="mt-1 text-sm text-ink-800/60">A partir de {{ ingressoDia()?.precoCentavos | real }}</p>
+      </div>
+      <div class="card p-6 text-center">
+        <div class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-magic-500/10 text-magic-600"><app-icon name="sparkles" [size]="24" /></div>
+        <h3 class="mt-4 font-display text-lg font-semibold">Brinquedos</h3>
+        <p class="mt-1 text-sm text-ink-800/60">Diversão para todas as idades</p>
+      </div>
+      <div class="card p-6 text-center">
+        <div class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-cta-500/10 text-cta-600"><app-icon name="shirt" [size]="24" /></div>
+        <h3 class="mt-4 font-display text-lg font-semibold">Loja</h3>
+        <p class="mt-1 text-sm text-ink-800/60">Camisetas exclusivas</p>
+      </div>
+      <div class="card p-6 text-center">
+        <div class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-gold-500/15 text-gold-600"><app-icon name="clock" [size]="24" /></div>
+        <h3 class="mt-4 font-display text-lg font-semibold">Horários</h3>
+        <p class="mt-1 text-sm text-ink-800/60">Sáb e Dom, 10h30–21h</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BRINQUEDOS EM DESTAQUE ============ -->
+<section class="bg-white py-14 sm:py-20">
+  <div class="container-app">
+    <div class="flex flex-col items-end justify-between gap-4 sm:flex-row">
+      <div>
+        <span class="chip bg-magic-500/10 text-magic-600">Atrações</span>
+        <h2 class="mt-3 font-display text-3xl font-bold sm:text-4xl">Brinquedos em destaque</h2>
+        <p class="mt-2 max-w-xl text-ink-800/60">Alguns dos brinquedos que fazem a alegria da galera.</p>
+      </div>
+      <a routerLink="/brinquedos" class="btn-outline">Ver todos <app-icon name="arrow-right" [size]="18" /></a>
+    </div>
+
+    <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      @for (b of brinquedos(); track b.id) {
+        <article class="card group">
+          <div class="relative aspect-[4/3] overflow-hidden">
+            <img [src]="b.img" [alt]="b.nome" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
+            <div class="absolute inset-0 bg-gradient-to-t from-ink-900/70 to-transparent"></div>
+            @if (b.adrenalina; as ad) {
+              <div class="absolute right-3 top-3 flex gap-0.5 rounded-full bg-ink-900/70 px-2 py-1 backdrop-blur">
+                @for (s of [1,2,3]; track s) {
+                  <app-icon name="star" [size]="14" [class.text-gold-500]="s <= ad" [class.opacity-30]="s > ad" />
+                }
+              </div>
+            }
+            <h3 class="absolute bottom-3 left-4 right-4 font-display text-xl font-bold text-white drop-shadow">{{ b.nome }}</h3>
+          </div>
+          <div class="p-5">
+            <p class="line-clamp-2 text-sm text-ink-800/70">{{ b.descricao }}</p>
+            @if (b.tags; as tags) {
+              <div class="mt-3 flex flex-wrap gap-1.5">
+                @for (t of tags; track t) {
+                  <span class="chip bg-ink-800/5 text-ink-700">{{ t }}</span>
+                }
+              </div>
+            }
+          </div>
+        </article>
+      }
+    </div>
+
+    <!-- Outros brinquedos (vocabulário do headline original) -->
+    <div class="mt-12 rounded-3xl bg-ink-800 p-8 text-center text-white sm:p-12">
+      <h3 class="font-display text-2xl font-bold sm:text-3xl">E muito mais esperando por você</h3>
+      <p class="mx-auto mt-3 max-w-2xl text-white/60">Confira outras atrações que fazem parte do Munchkin Park.</p>
+      <div class="mt-6 flex flex-wrap justify-center gap-2.5">
+        @for (nome of outrosBrinquedos; track nome) {
+          <span class="chip border border-white/15 bg-white/5 text-white/80">{{ nome }}</span>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INGRESSOS CTA ============ -->
+<section class="relative isolate overflow-hidden bg-festive py-16 text-white sm:py-24">
+  <div class="absolute inset-0 bg-dots opacity-30"></div>
+  <div class="container-app relative">
+    <div class="grid items-center gap-10 lg:grid-cols-2">
+      <div>
+        <span class="chip bg-white/20 text-white">Bilhetes</span>
+        <h2 class="mt-3 font-display text-3xl font-bold sm:text-5xl">Garanta seu ingresso</h2>
+        <p class="mt-4 max-w-lg text-white/85 sm:text-lg">
+          Escolha o melhor dia para sua visita. Preços especiais durante a semana e a energia do
+          fim de semana para quem curte o movimento.
+        </p>
+        <a routerLink="/ingressos" class="btn-lg mt-8 inline-flex bg-white text-brand-600 hover:bg-white/90">
+          Comprar ingressos <app-icon name="arrow-right" [size]="20" />
+        </a>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        @if (ingressoDia(); as ing) {
+          <div class="rounded-3xl bg-white/10 p-6 backdrop-blur">
+            <p class="text-sm font-semibold uppercase tracking-wide text-white/70">Dia de semana</p>
+            <p class="mt-2 font-display text-4xl font-bold">{{ ing.precoCentavos | real }}</p>
+            <p class="mt-1 text-sm text-white/70">{{ ing.validoDias }}</p>
+          </div>
+        }
+        @if (ingressoFim(); as ing) {
+          <div class="rounded-3xl bg-white/10 p-6 backdrop-blur">
+            <p class="text-sm font-semibold uppercase tracking-wide text-white/70">Fim de semana</p>
+            <p class="mt-2 font-display text-4xl font-bold">{{ ing.precoCentavos | real }}</p>
+            <p class="mt-1 text-sm text-white/70">{{ ing.validoDias }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LOJA PREVIEW ============ -->
+<section class="bg-cream py-14 sm:py-20">
+  <div class="container-app">
+    <div class="text-center">
+      <span class="chip bg-brand-500/10 text-brand-600">Loja oficial</span>
+      <h2 class="mt-3 font-display text-3xl font-bold sm:text-4xl">Leve o Munchkin com você</h2>
+      <p class="mx-auto mt-2 max-w-xl text-ink-800/60">Camisetas exclusivas com a estampa do parque.</p>
+    </div>
+    <div class="mt-10 grid gap-6 sm:grid-cols-2">
+      @for (c of camisetas(); track c.id) {
+        <article class="card group flex overflow-hidden">
+          <div class="w-2/5 shrink-0 overflow-hidden bg-ink-800/5">
+            <img [src]="c.img" [alt]="c.nome" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
+          </div>
+          <div class="flex flex-1 flex-col p-5">
+            <h3 class="font-display text-lg font-semibold">{{ c.nome }}</h3>
+            <p class="mt-1 text-sm text-ink-800/60">{{ c.descricao }}</p>
+            <div class="mt-auto flex items-center justify-between pt-4">
+              <span class="font-display text-xl font-bold text-brand-600">{{ c.precoCentavos | real }}</span>
+              <a routerLink="/camisetas" class="btn-primary btn-sm">Comprar</a>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ============ POR que Munchkin ============ -->
+<section class="bg-ink-800 py-16 text-white sm:py-24">
+  <div class="container-app">
+    <div class="max-w-2xl">
+      <span class="chip bg-brand-500/20 text-brand-300">Por que visitar</span>
+      <h2 class="mt-3 font-display text-3xl font-bold sm:text-4xl">Uma experiência completa</h2>
+      <p class="mt-2 text-white/60">Mais do que brinquedos: segurança, estrutura e magia em cada detalhe.</p>
+    </div>
+    <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
+        <div class="grid h-11 w-11 place-items-center rounded-xl bg-cta-500/20 text-cta-400"><app-icon name="check-circle" [size]="22" /></div>
+        <h3 class="mt-4 font-display text-lg font-semibold">Segurança em primeiro lugar</h3>
+        <p class="mt-2 text-sm text-white/60">Brinquedos revisados e mantidos com inspeções periódicas rigorosas.</p>
+      </div>
+      <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
+        <div class="grid h-11 w-11 place-items-center rounded-xl bg-brand-500/20 text-brand-400"><app-icon name="sparkles" [size]="22" /></div>
+        <h3 class="mt-4 font-display text-lg font-semibold">Diversão garantida</h3>
+        <p class="mt-2 text-sm text-white/60">Atrações para todas as idades, do infantil à adrenalina pura.</p>
+      </div>
+      <div class="rounded-2xl border border-white/10 bg-white/5 p-6">
+        <div class="grid h-11 w-11 place-items-center rounded-xl bg-gold-500/20 text-gold-500"><app-icon name="star" [size]="22" /></div>
+        <h3 class="mt-4 font-display text-lg font-semibold">Tradição e magia</h3>
+        <p class="mt-2 text-sm text-white/60">O parque preferido dos adolescentes, com história e carinho.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA FINAL ============ -->
+<section class="bg-cream py-16 sm:py-20">
+  <div class="container-app">
+    <div class="relative isolate overflow-hidden rounded-3xl bg-ink-900 px-6 py-14 text-center text-white sm:px-12 sm:py-20">
+      <div class="absolute inset-0 -z-10 bg-dots opacity-30"></div>
+      <div class="absolute -right-16 -top-16 -z-10 h-64 w-64 rounded-full bg-brand-500/30 blur-3xl"></div>
+      <div class="absolute -bottom-16 -left-16 -z-10 h-64 w-64 rounded-full bg-magic-500/30 blur-3xl"></div>
+      <h2 class="font-display text-3xl font-bold sm:text-5xl">Pronto para a diversão?</h2>
+      <p class="mx-auto mt-4 max-w-xl text-white/70 sm:text-lg">Compre seus ingressos, escolha seus brinquedos e venha viver o Munchkin Park.</p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <a routerLink="/ingressos" class="btn-primary btn-lg">Comprar ingressos</a>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,85 @@
+<footer class="bg-ink-800 text-white">
+  <!-- Faixa "Não deixe de ficar atualizado" -->
+  <div class="border-b border-white/10 bg-dots">
+    <div class="container-app flex flex-col items-center gap-4 py-10 text-center sm:py-12">
+      <h3 class="font-display text-2xl font-bold sm:text-3xl">Não deixe de ficar atualizado</h3>
+      <p class="max-w-xl text-white/60">Acompanhe nas redes sociais as novidades, eventos e promoções do Munchkin Park.</p>
+      <div class="flex items-center gap-3">
+        <a href="#" aria-label="Instagram" class="grid h-11 w-11 place-items-center rounded-full bg-white/10 transition hover:bg-brand-500 hover:scale-105">
+          <app-icon name="instagram" [size]="20" />
+        </a>
+        <a href="#" aria-label="Facebook" class="grid h-11 w-11 place-items-center rounded-full bg-white/10 transition hover:bg-brand-500 hover:scale-105">
+          <app-icon name="facebook" [size]="20" />
+        </a>
+        <a href="#" aria-label="Twitter / X" class="grid h-11 w-11 place-items-center rounded-full bg-white/10 transition hover:bg-brand-500 hover:scale-105">
+          <app-icon name="twitter" [size]="20" />
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Corpo do rodapé -->
+  <div class="container-app grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
+    <!-- Marca -->
+    <div class="lg:col-span-1">
+      <div class="flex items-center gap-2.5">
+        <span class="grid h-10 w-10 place-items-center rounded-xl bg-festive text-sm font-bold">MP</span>
+        <span class="font-display text-xl font-bold">Munchkin<span class="text-brand-400">Park</span></span>
+      </div>
+      <p class="mt-4 text-sm leading-relaxed text-white/60">
+        O parque preferido dos adolescentes. Adrenalina, diversão e magia para toda a família.
+      </p>
+    </div>
+
+    <!-- Navegação -->
+    <div>
+      <h4 class="font-display text-sm font-semibold uppercase tracking-wider text-white/80">Navegação</h4>
+      <ul class="mt-4 space-y-2.5 text-sm">
+        <li><a routerLink="/sobre" class="text-white/60 transition hover:text-brand-400">Sobre</a></li>
+        <li><a routerLink="/brinquedos" class="text-white/60 transition hover:text-brand-400">Brinquedos</a></li>
+        <li><a routerLink="/ingressos" class="text-white/60 transition hover:text-brand-400">Ingressos</a></li>
+        <li><a routerLink="/info" class="text-white/60 transition hover:text-brand-400">Informações</a></li>
+        <li><a routerLink="/contatos" class="text-white/60 transition hover:text-brand-400">Contatos</a></li>
+      </ul>
+    </div>
+
+    <!-- Loja -->
+    <div>
+      <h4 class="font-display text-sm font-semibold uppercase tracking-wider text-white/80">Loja</h4>
+      <ul class="mt-4 space-y-2.5 text-sm">
+        <li><a routerLink="/camisetas" class="text-white/60 transition hover:text-brand-400">Camisetas</a></li>
+        <li><a routerLink="/ingressos" class="text-white/60 transition hover:text-brand-400">Ingressos</a></li>
+        <li><a routerLink="/carrinho" class="text-white/60 transition hover:text-brand-400">Carrinho</a></li>
+        <li><a routerLink="/cadastro" class="text-white/60 transition hover:text-brand-400">Cadastrar</a></li>
+        <li><a routerLink="/login" class="text-white/60 transition hover:text-brand-400">Login</a></li>
+      </ul>
+    </div>
+
+    <!-- Contato -->
+    <div>
+      <h4 class="font-display text-sm font-semibold uppercase tracking-wider text-white/80">Contato</h4>
+      <ul class="mt-4 space-y-3 text-sm">
+        <li class="flex items-center gap-3 text-white/60">
+          <app-icon name="phone" [size]="18" class="text-brand-400" />
+          <a href="tel:08007879000" class="transition hover:text-white">{{ telefone }}</a>
+        </li>
+        <li class="flex items-center gap-3 text-white/60">
+          <app-icon name="mail" [size]="18" class="text-brand-400" />
+          <a href="mailto:Munchkin_Parque@munchkin.com" class="transition hover:text-white break-all">{{ email }}</a>
+        </li>
+        <li class="flex items-center gap-3 text-white/60">
+          <app-icon name="clock" [size]="18" class="text-brand-400" />
+          <span>Sáb e Dom: 10h30 às 21h</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Copyright -->
+  <div class="border-t border-white/10">
+    <div class="container-app flex flex-col items-center justify-between gap-3 py-5 text-sm text-white/50 sm:flex-row">
+      <p>© {{ ano }} Munchkin Park — Todos os direitos reservados.</p>
+      <p>Feito com Angular 22 &amp; Tailwind CSS</p>
+    </div>
+  </div>
+</footer>

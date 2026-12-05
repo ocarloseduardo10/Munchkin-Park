@@ -1,0 +1,111 @@
+<div class="space-y-6">
+  <div class="flex items-center gap-3">
+    <a routerLink="/admin/usuarios" class="grid h-10 w-10 place-items-center rounded-xl border border-ink-800/15 text-ink-700 transition hover:bg-ink-800/5" aria-label="Voltar">
+      <app-icon name="arrow-right" [size]="20" class="rotate-180" />
+    </a>
+    <div>
+      <h1 class="font-display text-2xl font-bold text-ink-800 sm:text-3xl">
+        @if (criando) { Novo usuário } @else { Editar usuário }
+      </h1>
+      <p class="text-sm text-ink-800/60">
+        @if (criando) { Cadastre um usuário com e-mail, senha e perfil. } @else { Altere os dados cadastrais do usuário. }
+      </p>
+    </div>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="salvar()" class="space-y-6" novalidate>
+    <fieldset class="card p-6 sm:p-8">
+      <legend class="font-display text-lg font-semibold">Dados pessoais</legend>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+          <label class="field-label" for="nome">Nome</label>
+          <input id="nome" class="field" formControlName="nome" autocomplete="name" />
+          @if (invalido('nome')) { <p class="mt-1 text-sm text-red-500">Nome muito curto.</p> }
+        </div>
+        <div>
+          <label class="field-label" for="email">E-mail</label>
+          <input id="email" type="email" class="field" formControlName="email" autocomplete="email" />
+          @if (invalido('email')) { <p class="mt-1 text-sm text-red-500">E-mail inválido.</p> }
+        </div>
+        <div>
+          <label class="field-label" for="dtnasc">Nascimento</label>
+          <input id="dtnasc" type="date" class="field" formControlName="dtnasc" />
+        </div>
+        <div>
+          <span class="field-label">Sexo</span>
+          <div class="mt-2 flex gap-3">
+            <label class="flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 text-sm" [class]="form.controls.sexo.value === 'M' ? 'border-brand-500 bg-brand-50' : 'border-ink-800/15'">
+              <input type="radio" formControlName="sexo" value="M" class="accent-brand-500" /> Masculino
+            </label>
+            <label class="flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 text-sm" [class]="form.controls.sexo.value === 'F' ? 'border-brand-500 bg-brand-50' : 'border-ink-800/15'">
+              <input type="radio" formControlName="sexo" value="F" class="accent-brand-500" /> Feminino
+            </label>
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="cpf">CPF</label>
+          <input id="cpf" class="field" formControlName="cpf" maxlength="14" placeholder="000.000.000-00" (input)="onCpfInput($event)" />
+        </div>
+        <div>
+          <label class="field-label" for="telefone">Telefone</label>
+          <input id="telefone" class="field" formControlName="telefone" maxlength="16" placeholder="(00)0-0000-0000" (input)="onTelefoneInput($event)" autocomplete="tel" />
+        </div>
+        <div>
+          <label class="field-label" for="perfilId">Perfil</label>
+          <select id="perfilId" class="field" formControlName="perfilId">
+            @for (p of perfis; track p.id) {
+              <option [value]="p.id">{{ p.label }}</option>
+            }
+          </select>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="card p-6 sm:p-8">
+      <legend class="font-display text-lg font-semibold">Endereço</legend>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <div class="sm:col-span-2"><label class="field-label" for="ende">Endereço</label><input id="ende" class="field" formControlName="ende" autocomplete="street-address" /></div>
+        <div><label class="field-label" for="bairro">Bairro</label><input id="bairro" class="field" formControlName="bairro" /></div>
+        <div><label class="field-label" for="cidade">Cidade</label><input id="cidade" class="field" formControlName="cidade" /></div>
+        <div>
+          <label class="field-label" for="estado">Estado</label>
+          <select id="estado" class="field" formControlName="estado">
+            <option value="">Selecione</option>
+            @for (uf of estados; track uf) { <option [value]="uf">{{ uf }}</option> }
+          </select>
+        </div>
+        <div><label class="field-label" for="pais">País</label><input id="pais" class="field" formControlName="pais" /></div>
+      </div>
+    </fieldset>
+
+    <fieldset class="card p-6 sm:p-8">
+      <legend class="font-display text-lg font-semibold">Senha</legend>
+      <div class="mt-4">
+        <label class="field-label" for="senha">
+          @if (criando) { Senha (obrigatória) } @else { Nova senha (opcional) }
+        </label>
+        <div class="relative">
+          <input
+            id="senha"
+            [type]="mostrarSenha() ? 'text' : 'password'"
+            class="field pr-12"
+            formControlName="senha"
+            [placeholder]="criando ? '8 a 20 caracteres, com letras e números' : 'Deixe em branco para manter a atual'"
+            autocomplete="new-password"
+          />
+          <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center rounded-lg text-ink-800/50 hover:bg-ink-800/5" (click)="alternarSenha()">
+            <app-icon [name]="mostrarSenha() ? 'eye-off' : 'eye'" [size]="18" />
+          </button>
+        </div>
+        <p class="mt-1 text-xs text-ink-800/50">Letras e números, 8 a 20 caracteres.</p>
+      </div>
+    </fieldset>
+
+    <div class="flex justify-end gap-3">
+      <a routerLink="/admin/usuarios" class="btn-outline">Cancelar</a>
+      <button type="submit" class="btn-primary btn-lg" [disabled]="enviando()">
+        @if (enviando()) { Salvando... } @else if (criando) { Criar usuário <app-icon name="plus" [size]="20" /> } @else { Salvar alterações <app-icon name="check" [size]="20" /> }
+      </button>
+    </div>
+  </form>
+</div>

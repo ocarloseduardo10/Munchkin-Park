@@ -1,0 +1,77 @@
+<div class="min-h-screen bg-ink-900">
+  <!-- Barra superior -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-ink-800/95 backdrop-blur">
+    <div class="flex h-16 items-center justify-between px-4 sm:px-6">
+      <div class="flex items-center gap-3">
+        <button
+          class="grid h-10 w-10 place-items-center rounded-xl text-white transition hover:bg-white/10 lg:hidden"
+          (click)="toggleMenu()"
+          aria-label="Menu"
+        >
+          <app-icon name="menu" [size]="24" />
+        </button>
+        <a routerLink="/home" class="flex items-center gap-2.5 text-white">
+          <span class="grid h-9 w-9 place-items-center rounded-xl bg-festive text-sm font-bold">MP</span>
+          <span class="font-display text-lg font-bold">Munchkin<span class="text-brand-400">Admin</span></span>
+        </a>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="hidden items-center gap-2.5 text-right sm:flex">
+          <div>
+            <p class="text-sm font-semibold text-white">{{ auth.user()?.nome }}</p>
+            <p class="text-xs text-white/50">{{ perfilLabel[auth.user()!.perfilId] }}</p>
+          </div>
+          <span class="grid h-9 w-9 place-items-center rounded-full bg-festive text-sm font-bold text-white">{{ inicial() }}</span>
+        </div>
+        <button
+          class="grid h-10 w-10 place-items-center rounded-xl text-red-300 transition hover:bg-red-500/15"
+          (click)="auth.logout()"
+          aria-label="Sair"
+        >
+          <app-icon name="log-out" [size]="20" />
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="flex">
+    <!-- Sidebar (desktop fixa, mobile drawer) -->
+    <aside
+      class="fixed inset-y-0 left-0 top-16 z-30 w-64 transform border-r border-white/10 bg-ink-800 transition-transform duration-200 lg:translate-x-0"
+      [class.translate-x-0]="menuOpen()"
+      [class.-translate-x-full]="!menuOpen()"
+    >
+      <nav class="flex flex-col gap-1 p-4">
+        <p class="px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-white/40">Gerenciar</p>
+        @for (item of menu; track item.link) {
+          <a
+            [routerLink]="item.link"
+            routerLinkActive="bg-festive text-white"
+            [routerLinkActiveOptions]="{ exact: item.exato }"
+            class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium text-white/70 transition hover:bg-white/10 hover:text-white"
+            (click)="closeMenu()"
+          >
+            <app-icon [name]="item.icon" [size]="20" />
+            {{ item.label }}
+          </a>
+        }
+        <div class="my-2 h-px bg-white/10"></div>
+        <a routerLink="/home" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium text-white/70 transition hover:bg-white/10 hover:text-white" (click)="closeMenu()">
+          <app-icon name="home" [size]="20" /> Ver site
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Overlay mobile -->
+    @if (menuOpen()) {
+      <div class="fixed inset-0 top-16 z-20 bg-ink-950/50 lg:hidden" (click)="closeMenu()"></div>
+    }
+
+    <!-- Conteúdo -->
+    <main class="min-h-[calc(100vh-4rem)] flex-1 bg-cream lg:ml-64">
+      <div class="p-4 sm:p-6 lg:p-8">
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+</div>

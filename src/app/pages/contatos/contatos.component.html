@@ -1,0 +1,136 @@
+<app-page-hero
+  etiqueta="Fale conosco"
+  titulo="Entre em contato"
+  subtitulo="Dúvidas, sugestões ou parcerias? Estamos prontos para conversar."
+/>
+
+<section class="bg-cream py-14 sm:py-20">
+  <div class="container-app grid gap-10 lg:grid-cols-2">
+    <!-- Formulário -->
+    <div class="card p-6 sm:p-8">
+      <h2 class="font-display text-2xl font-bold">Envie sua mensagem</h2>
+      <p class="mt-1 text-sm text-ink-800/60">Respondemos o mais rápido possível no e-mail informado.</p>
+
+      <form [formGroup]="form" (ngSubmit)="enviar()" class="mt-6 space-y-4" novalidate>
+        <!-- Honeypot anti-bot: campo oculto que humanos não preenchem. -->
+        <input
+          type="text"
+          [formControl]="website"
+          name="website"
+          tabindex="-1"
+          autocomplete="off"
+          aria-hidden="true"
+          class="hidden"
+          style="position:absolute;left:-9999px;top:-9999px;"
+        />
+
+        <div>
+          <label class="field-label" for="nome">Nome completo</label>
+          <input id="nome" class="field" formControlName="nome" placeholder="Seu nome" autocomplete="name" />
+          @if (invalido('nome')) {
+            <p class="mt-1 text-sm text-red-500">Informe seu nome (mínimo 2 caracteres).</p>
+          }
+        </div>
+
+        <div>
+          <label class="field-label" for="email">E-mail</label>
+          <div class="relative">
+            <input id="email" type="email" class="field pr-10" formControlName="email" placeholder="exemplo@exemplo.com" autocomplete="email" />
+            @if (form.controls.email.pending) {
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-ink-800/40" role="status" aria-label="Verificando e-mail">
+                <app-icon name="refresh" [size]="18" />
+              </span>
+            }
+          </div>
+          @if (form.controls.email.pending) {
+            <p class="mt-1 text-sm text-ink-800/50">Verificando e-mail…</p>
+          } @else if (invalido('email') && !avisoEmail()) {
+            <p class="mt-1 text-sm text-red-500">Coloque no formato correto: exemplo&#64;exemplo.com</p>
+          } @else if (avisoEmail()) {
+            <p class="mt-1 text-sm text-amber-600">{{ avisoEmail() }}</p>
+          }
+        </div>
+
+        <div>
+          <label class="field-label" for="assunto">Assunto</label>
+          <input id="assunto" class="field" formControlName="assunto" placeholder="Resumo do contato" maxlength="30" />
+          @if (invalido('assunto')) {
+            <p class="mt-1 text-sm text-red-500">Informe um assunto (até 30 caracteres).</p>
+          }
+        </div>
+
+        <div>
+          <label class="field-label" for="mensagem">Mensagem</label>
+          <textarea id="mensagem" class="field min-h-[120px] resize-y" formControlName="mensagem" placeholder="Escreva sua mensagem..." maxlength="180"></textarea>
+          <div class="mt-1 flex items-center justify-between">
+            @if (invalido('mensagem')) {
+              <p class="text-sm text-red-500">Escreva uma mensagem (10 a 180 caracteres).</p>
+            } @else {
+              <span></span>
+            }
+            <span class="text-xs text-ink-800/40">{{ form.controls.mensagem.value.length }}/180</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary w-full justify-center" [disabled]="form.pending || enviando()">
+          <app-icon name="mail" [size]="20" /> @if (form.pending || enviando()) { Enviando... } @else { Enviar mensagem }
+        </button>
+      </form>
+
+      <!-- Aviso anti-phishing (acessível) -->
+      <p class="mt-4 flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2.5 text-xs leading-relaxed text-amber-800" role="note">
+        <app-icon name="alert" [size]="16" class="mt-0.5 shrink-0" />
+        <span>
+          <strong class="font-semibold">Atenção à segurança:</strong>
+          nunca pedimos senha, dados de cartão ou redefinição de conta por este formulário.
+          Mensagens com esse teor são bloqueadas automaticamente. Desconfie de e-mails que
+          usem o nome do Munchkin Park pedindo dados pessoais ou pagamentos por links.
+        </span>
+      </p>
+    </div>
+
+    <!-- Informações de contato -->
+    <div class="space-y-6">
+      <div class="card p-6 sm:p-8">
+        <h2 class="font-display text-2xl font-bold">Mais informações</h2>
+        <ul class="mt-5 space-y-4">
+          <li class="flex items-start gap-4">
+            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-500/10 text-brand-600">
+              <app-icon name="phone" [size]="20" />
+            </span>
+            <div>
+              <p class="text-sm font-semibold text-ink-800">Telefone</p>
+              <a [href]="telefoneLink" class="text-ink-800/70 transition hover:text-brand-600">{{ telefone }}</a>
+            </div>
+          </li>
+          <li class="flex items-start gap-4">
+            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-magic-500/10 text-magic-600">
+              <app-icon name="mail" [size]="20" />
+            </span>
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-ink-800">E-mail</p>
+              <a [href]="emailLink" class="break-all text-ink-800/70 transition hover:text-magic-600">{{ email }}</a>
+            </div>
+          </li>
+          <li class="flex items-start gap-4">
+            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gold-500/15 text-gold-600">
+              <app-icon name="clock" [size]="20" />
+            </span>
+            <div>
+              <p class="text-sm font-semibold text-ink-800">Horário de funcionamento</p>
+              <p class="text-ink-800/70">Sábado e Domingo, das 10h30 às 21h</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card overflow-hidden">
+        <img src="img/imagens/contatos.jpg" alt="Estrutura do Munchkin Park" class="h-48 w-full object-cover sm:h-56" loading="lazy" />
+        <div class="p-5">
+          <h3 class="font-display text-lg font-semibold">Visite o parque</h3>
+          <p class="mt-1 text-sm text-ink-800/60">Chegue cedo para aproveitar cada brinquedo. A diversão começa logo na entrada!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,195 @@
+@import 'tailwindcss';
+
+/* ===========================================================================
+   Munchkin Park — Design System (Tailwind CSS v4 @theme tokens)
+   Marca: parque de diversões. Paleta festiva/mágica sobre base slate escura.
+   Tipografia: Fredoka (display, arredondada/lúdica) + Inter (corpo).
+   =========================================================================== */
+@theme {
+  /* Cor primária (tangerina — energia/diversão) */
+  --color-brand-50: #fff3ed;
+  --color-brand-100: #ffe2d0;
+  --color-brand-200: #ffc6a0;
+  --color-brand-300: #ffa466;
+  --color-brand-400: #ff8344;
+  --color-brand-500: #ff6b35; /* PRIMARY */
+  --color-brand-600: #f04e16;
+  --color-brand-700: #c63a0f;
+  --color-brand-800: #9e2f12;
+  --color-brand-900: #7e2a13;
+
+  /* Cor secundária (roxo mágico) */
+  --color-magic-50: #f3f0ff;
+  --color-magic-100: #e9e2ff;
+  --color-magic-200: #d4c7ff;
+  --color-magic-300: #b8a1ff;
+  --color-magic-400: #9b78f7;
+  --color-magic-500: #7c3aed; /* SECONDARY */
+  --color-magic-600: #6c2bd6;
+  --color-magic-700: #5a22b0;
+  --color-magic-800: #4b1d8e;
+  --color-magic-900: #3f1b74;
+
+  /* Ouro (destaques/preços) */
+  --color-gold-400: #ffd23f;
+  --color-gold-500: #ffc23c;
+  --color-gold-600: #e6a315;
+
+  /* CTA sucesso (comprar/caixa) */
+  --color-cta-400: #34d399;
+  --color-cta-500: #10b981;
+  --color-cta-600: #059669;
+  --color-cta-700: #047857;
+
+  /* Tinta/base escura (slate original do site) */
+  --color-ink-700: #2b3344;
+  --color-ink-800: #1c2331; /* BRAND DARK */
+  --color-ink-900: #131822;
+  --color-ink-950: #0c0f16;
+
+  /* Superfície clara quente */
+  --color-cream: #fff8f0;
+
+  /* Tipografia */
+  --font-display: 'Fredoka', 'Poppins', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Sombras suaves */
+  --shadow-card: 0 10px 30px -12px rgb(28 35 49 / 0.25);
+  --shadow-glow: 0 0 0 1px rgb(255 107 53 / 0.25), 0 12px 40px -10px rgb(255 107 53 / 0.45);
+
+  /* Raios */
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-cream);
+    color: var(--color-ink-800);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4, h5 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  ::selection {
+    background-color: var(--color-brand-500);
+    color: white;
+  }
+  /* Scrollbar discreta */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-brand-300) transparent;
+  }
+  *::-webkit-scrollbar { width: 8px; height: 8px; }
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--color-brand-300);
+    border-radius: 999px;
+  }
+  /* Foco acessível */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Botão base */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full font-semibold transition
+           active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none;
+  }
+  /* Variantes autocontidas (Tailwind v4 não permite @apply de classes custom) */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full font-semibold transition
+           active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none
+           bg-brand-500 text-white px-6 py-3 shadow-glow hover:bg-brand-600;
+  }
+  .btn-magic {
+    @apply inline-flex items-center justify-center gap-2 rounded-full font-semibold transition
+           active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none
+           bg-magic-500 text-white px-6 py-3 hover:bg-magic-600;
+  }
+  .btn-cta {
+    @apply inline-flex items-center justify-center gap-2 rounded-full font-semibold transition
+           active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none
+           bg-cta-500 text-white px-6 py-3 hover:bg-cta-600;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full font-semibold transition
+           active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none
+           bg-white/10 text-white px-5 py-3 border border-white/20 hover:bg-white/20;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full font-semibold transition
+           active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none
+           bg-transparent text-ink-800 px-6 py-3 border-2 border-ink-800/15
+           hover:border-brand-500 hover:text-brand-600;
+  }
+  .btn-sm { @apply px-4 py-2 text-sm; }
+  .btn-lg { @apply px-8 py-4 text-lg; }
+
+  /* Card */
+  .card {
+    @apply rounded-2xl bg-white shadow-card overflow-hidden;
+  }
+
+  /* Pílula/tag */
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold;
+  }
+
+  /* Container responsivo */
+  .container-app {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Link de navegação */
+  .nav-link {
+    @apply relative font-medium text-white/80 hover:text-white transition-colors
+           after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-0 after:bg-brand-400
+           after:transition-all hover:after:w-full;
+  }
+  .nav-link-active {
+    @apply text-white after:w-full;
+  }
+
+  /* Input */
+  .field {
+    @apply w-full rounded-xl border border-ink-800/12 bg-white px-4 py-3 text-ink-800
+           placeholder:text-ink-800/40 transition
+           focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none;
+  }
+  .field-label {
+    @apply mb-1.5 block text-sm font-semibold text-ink-700;
+  }
+}
+
+@layer utilities {
+  /* Gradiente festivo da marca */
+  .bg-festive {
+    background-image: linear-gradient(135deg, var(--color-brand-500) 0%, var(--color-magic-500) 100%);
+  }
+  .text-festive {
+    background-image: linear-gradient(135deg, var(--color-brand-500), var(--color-magic-500));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  /* Padrão de pontos (confete sutil) */
+  .bg-dots {
+    background-image: radial-gradient(rgb(255 255 255 / 0.12) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+}

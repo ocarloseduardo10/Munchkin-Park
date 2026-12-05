@@ -1,0 +1,168 @@
+<app-page-hero
+  etiqueta="Minha conta"
+  titulo="Meus pedidos"
+  subtitulo="Acompanhe o status dos seus pedidos: pagamento, envio e entrega."
+/>
+
+<section class="bg-cream py-10 sm:py-14">
+  <div class="container-app">
+    @if (carregando()) {
+      <div class="card flex items-center justify-center gap-3 px-6 py-16 text-ink-800/50">
+        <app-icon name="refresh" [size]="22" class="animate-spin" /> Carregando pedidos...
+      </div>
+    } @else if (pedidos().length === 0) {
+      <div class="card flex flex-col items-center gap-4 px-6 py-16 text-center">
+        <div class="grid h-16 w-16 place-items-center rounded-2xl bg-ink-800/5 text-ink-800/40">
+          <app-icon name="package" [size]="32" />
+        </div>
+        <h2 class="font-display text-xl font-semibold">Nenhum pedido ainda</h2>
+        <p class="max-w-sm text-sm text-ink-800/60">
+          Seus pedidos de ingressos e camisetas aparecerão aqui, com o status de pagamento e entrega.
+        </p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <a routerLink="/ingressos" class="btn-primary btn-lg mt-2 inline-flex">
+            <app-icon name="ticket" [size]="20" /> Comprar ingressos
+          </a>
+          <a routerLink="/camisetas" class="btn-outline btn-lg mt-2 inline-flex">
+            <app-icon name="shirt" [size]="20" /> Ver camisetas
+          </a>
+        </div>
+      </div>
+    } @else {
+      <div class="space-y-4">
+        @for (p of pedidos(); track p.id) {
+          <article class="card overflow-hidden">
+            <!-- Cabeçalho do pedido (clique para expandir acompanhamento) -->
+            <button
+              type="button"
+              class="flex w-full flex-col gap-3 p-5 text-left sm:flex-row sm:items-center sm:justify-between"
+              (click)="alternar(p.id)"
+              [attr.aria-expanded]="aberto() === p.id"
+            >
+              <div class="flex items-center gap-4">
+                <span class="grid h-11 w-11 place-items-center rounded-xl bg-brand-500/10 text-brand-600">
+                  <app-icon name="package" [size]="22" />
+                </span>
+                <div>
+                  <p class="font-display text-base font-semibold">Pedido #{{ p.id }}</p>
+                  <p class="text-xs text-ink-800/50">
+                    {{ p.itens.length }} {{ p.itens.length === 1 ? 'item' : 'itens' }} · {{ p.criadoEm | dataBr }}
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="rounded-full px-3 py-1 text-xs font-semibold" [class]="corStatus(p.status)">
+                  {{ rotuloStatus(p.status) }}
+                </span>
+                <span class="font-display text-lg font-bold text-brand-600">{{ p.totalCentavos | real }}</span>
+                <app-icon
+                  [name]="'chevron-down'"
+                  [size]="18"
+                  class="text-ink-800/40 transition-transform"
+                  [class.rotate-180]="aberto() === p.id"
+                />
+              </div>
+            </button>
+
+            <!-- Detalhe/acompanhamento -->
+            @if (aberto() === p.id) {
+              <div class="border-t border-ink-800/10 p-5">
+                <!-- Timeline de status -->
+                @if (indiceStatus(p.status) >= 0) {
+                  <ol class="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-2">
+                    @for (passo of getPassos(); track passo.chave; let i = $index) {
+                      <li class="flex items-start gap-2 sm:flex-col sm:items-center sm:text-center">
+                        <span
+                          class="grid h-9 w-9 shrink-0 place-items-center rounded-full"
+                          [class]="i <= indiceStatus(p.status)
+                            ? 'bg-green-500 text-white'
+                            : 'bg-ink-800/10 text-ink-800/40'"
+                        >
+                          <app-icon [name]="iconePasso(passo, i, p.status)" [size]="16" />
+                        </span>
+                        <div class="sm:mt-1">
+                          <p class="text-xs font-semibold text-ink-800">{{ passo.rotulo }}</p>
+                          @if (i === indiceStatus(p.status) && p.status === 'aguardando_pagamento') {
+                            <p class="text-[11px] text-ink-800/50">Você está aqui</p>
+                          }
+                        </div>
+                      </li>
+                    }
+                  </ol>
+                } @else {
+                  <div class="mb-6 flex items-center gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-700">
+                    <app-icon name="alert" [size]="18" />
+                    Este pedido foi {{ rotuloStatus(p.status).toLowerCase() }}. Dúvidas? Fale com a gente em Contatos.
+                  </div>
+                }
+
+                <!-- Itens do pedido -->
+                <div class="space-y-2">
+                  @for (item of p.itens; track $index) {
+                    <div class="flex items-center justify-between rounded-xl bg-ink-800/[0.03] px-4 py-3">
+                      <div class="flex items-center gap-3">
+                        <span class="grid h-8 w-8 place-items-center rounded-lg bg-white text-brand-600 shadow-sm">
+                          <app-icon [name]="iconeTipo(item.tipo)" [size]="16" />
+                        </span>
+                        <div>
+                          <p class="text-sm font-medium text-ink-800">{{ item.quantidade }}× {{ item.nome }}</p>
+                          <p class="text-xs text-ink-800/50">
+                            @if (item.tipo === 'camiseta') { Tamanho {{ item.tamanho }} }
+                            @else { Visita em {{ item.dataVisita | dataBr }} }
+                          </p>
+                        </div>
+                      </div>
+                      <p class="text-sm font-semibold text-ink-800">{{ item.subtotalCentavos | real }}</p>
+                    </div>
+                  }
+                </div>
+
+                <!-- Totais -->
+                <div class="mt-4 flex flex-col gap-1 border-t border-ink-800/10 pt-4 text-sm">
+                  @if (p.descontoCentavos > 0) {
+                    <div class="flex justify-between text-ink-800/60">
+                      <span>Desconto (cupom)</span>
+                      <span>-{{ p.descontoCentavos | real }}</span>
+                    </div>
+                  }
+                  <div class="flex justify-between font-display font-bold">
+                    <span>Total</span>
+                    <span class="text-brand-600">{{ p.totalCentavos | real }}</span>
+                  </div>
+                </div>
+
+                @if (p.status === 'aguardando_pagamento') {
+                  <div class="mt-4 flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-700">
+                    <app-icon name="clock" [size]="18" />
+                    <span>
+                      Pagamento pendente — assim que for confirmado, seus ingressos aparecem em
+                      <a routerLink="/meus-ingressos" class="font-semibold underline">Meus ingressos</a>
+                      e a camiseta é preparada para envio.
+                    </span>
+                  </div>
+                } @else if (p.status === 'pago' || p.status === 'enviado' || p.status === 'entregado') {
+                  <div class="mt-4 flex items-start gap-2 rounded-xl bg-green-50 p-3 text-sm text-green-700">
+                    <app-icon name="check-circle" [size]="18" />
+                    <span>
+                      Pagamento confirmado! Ingressos digitais disponíveis em
+                      <a routerLink="/meus-ingressos" class="font-semibold underline">Meus ingressos</a>.
+                    </span>
+                  </div>
+                }
+              </div>
+            }
+          </article>
+        }
+      </div>
+
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <button type="button" class="btn-outline btn-sm" (click)="carregar()">
+          <app-icon name="refresh" [size]="16" /> Atualizar
+        </button>
+        <a routerLink="/cliente" class="btn-outline btn-sm">
+          <app-icon name="user" [size]="16" /> Minha conta
+        </a>
+      </div>
+    }
+  </div>
+</section>

@@ -1,0 +1,68 @@
+<div class="space-y-6">
+  <div class="flex items-center gap-3">
+    <a routerLink="/admin/camisetas" class="grid h-10 w-10 place-items-center rounded-xl border border-ink-800/15 text-ink-700 transition hover:bg-ink-800/5" aria-label="Voltar">
+      <app-icon name="arrow-right" [size]="20" class="rotate-180" />
+    </a>
+    <div>
+      <h1 class="font-display text-2xl font-bold text-ink-800 sm:text-3xl">{{ editando() ? 'Editar camiseta' : 'Nova camiseta' }}</h1>
+      <p class="text-sm text-ink-800/60">{{ editando() ? 'Atualize os dados do produto.' : 'Cadastre um novo produto na loja.' }}</p>
+    </div>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="salvar()" class="grid gap-6 lg:grid-cols-3" novalidate>
+    <div class="card space-y-5 p-6 sm:p-8 lg:col-span-2">
+      <div>
+        <label class="field-label" for="nome">Nome *</label>
+        <input id="nome" class="field" formControlName="nome" placeholder="Ex.: Camiseta Feminina" />
+        @if (invalido('nome')) { <p class="mt-1 text-sm text-red-500">Informe o nome.</p> }
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="field-label" for="preco">Preço (R$) *</label>
+          <input id="preco" type="number" step="0.01" min="0" class="field" formControlName="preco" />
+          @if (invalido('preco')) { <p class="mt-1 text-sm text-red-500">Informe um preço válido.</p> }
+        </div>
+        <div>
+          <label class="field-label" for="tamanhos">Tamanhos *</label>
+          <input id="tamanhos" class="field" formControlName="tamanhos" placeholder="P, M, G, GG" />
+          <p class="mt-1 text-xs text-ink-800/50">Separe por vírgula.</p>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" for="descricao">Descrição</label>
+        <textarea id="descricao" class="field min-h-[90px] resize-y" formControlName="descricao" placeholder="Descrição de marketing..."></textarea>
+      </div>
+
+      <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-ink-800/10 p-4">
+        <input type="checkbox" formControlName="destaque" class="h-5 w-5 accent-brand-500" />
+        <span class="text-sm font-medium text-ink-800">Marcar como destaque</span>
+      </label>
+    </div>
+
+    <div class="space-y-4">
+      <div class="card p-6">
+        <label class="field-label" for="img">Imagem (URL) *</label>
+        <input id="img" class="field" formControlName="img" placeholder="img/imagens/..." />
+        @if (invalido('img')) { <p class="mt-1 text-sm text-red-500">Informe a URL da imagem.</p> }
+        @if (form.controls.img.value) {
+          <div class="mt-4 overflow-hidden rounded-xl border border-ink-800/10">
+            <img [src]="form.controls.img.value" alt="Pré-visualização" class="aspect-[4/5] w-full object-cover" />
+          </div>
+        } @else {
+          <div class="mt-4 grid aspect-[4/5] place-items-center rounded-xl border border-dashed border-ink-800/15 text-ink-800/30">
+            <app-icon name="shirt" [size]="32" />
+          </div>
+        }
+      </div>
+
+      <div class="flex gap-2">
+        <a routerLink="/admin/camisetas" class="btn-outline flex-1 justify-center">Cancelar</a>
+        <button type="submit" class="btn-primary flex-1 justify-center" [disabled]="enviando()">
+          @if (enviando()) { Salvando... } @else { {{ editando() ? 'Atualizar' : 'Cadastrar' }} }
+        </button>
+      </div>
+    </div>
+  </form>
+</div>

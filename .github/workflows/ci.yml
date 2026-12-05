@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [22.x]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - name: Install dependencies (lockfile reproduzível)
+        run: npm ci
+
+      - name: Lint (TypeScript type-check)
+        run: npm run type-check
+
+      - name: Run integration tests (Vitest + Supertest)
+        run: npm test
+        env:
+          JWT_SECRET: ci-test-jwt-secret-not-for-production-00000000000000000000000000
+          MP_ENCRYPTION_KEY: ci-test-encryption-key-not-for-production-000000000000000000
+          NODE_ENV: test
+
+      - name: Build production (Angular + SSR)
+        run: npm run build
+        env:
+          JWT_SECRET: ci-test-jwt-secret-not-for-production-00000000000000000000000000
+          MP_ENCRYPTION_KEY: ci-test-encryption-key-not-for-production-000000000000000000
+          NODE_ENV: production
+
+      # Auditoria: falhas de ALTA gravidade interrompem o pipeline.
+      # Audit de produção (não ignora silenciosamente) — moderado não falha.
+      - name: Audit dependencies (high severity blocks)
+        run: npm audit --audit-level=high --omit=dev
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: dist
+          path: dist/
+          retention-days: 7

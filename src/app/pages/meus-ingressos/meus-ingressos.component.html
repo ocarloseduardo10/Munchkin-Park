@@ -1,0 +1,95 @@
+<section class="bg-ink-800 pt-28 pb-12 text-white sm:pt-32">
+  <div class="container-app">
+    <span class="chip bg-brand-500/20 text-brand-300">Meus ingressos</span>
+    <h1 class="mt-3 font-display text-3xl font-bold sm:text-4xl">Ingressos digitais</h1>
+    <p class="mt-2 text-white/60">Seus ingressos com QR Code para entrada no parque.</p>
+  </div>
+</section>
+
+<section class="bg-cream py-12 sm:py-16">
+  <div class="container-app">
+    @if (carregando()) {
+      <div class="card flex items-center justify-center gap-3 p-12 text-ink-800/50">
+        <app-icon name="refresh" [size]="24" class="animate-spin" />
+        <span>Carregando seus ingressos...</span>
+      </div>
+    } @else if (ingressos().length === 0) {
+      <div class="card flex flex-col items-center gap-4 px-6 py-16 text-center">
+        <div class="grid h-16 w-16 place-items-center rounded-2xl bg-ink-800/5 text-ink-800/40">
+          <app-icon name="ticket" [size]="32" />
+        </div>
+        <h2 class="font-display text-xl font-semibold">Nenhum ingresso ainda</h2>
+        <p class="max-w-sm text-sm text-ink-800/60">Compre seus ingressos e eles aparecerão aqui com QR Code para entrada no parque.</p>
+        <a routerLink="/ingressos" class="btn-primary btn-lg mt-2 inline-flex">
+          <app-icon name="ticket" [size]="20" /> Comprar ingressos
+        </a>
+      </div>
+    } @else {
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        @for (ing of ingressos(); track ing.id) {
+          <article class="card overflow-hidden">
+            <div class="relative aspect-[4/3] overflow-hidden bg-ink-800/5">
+              <img [src]="ing.img" [alt]="ing.ingressoNome" class="h-full w-full object-cover" loading="lazy" />
+              <span
+                class="absolute right-3 top-3 chip"
+                [class.bg-green-500]="ing.status === 'valido'"
+                [class.text-white]="ing.status === 'valido'"
+                [class.bg-ink-800]="ing.status === 'usado'"
+                [class.text-white/70]="ing.status === 'usado'"
+              >
+                {{ ing.status === 'valido' ? 'Válido' : 'Usado' }}
+              </span>
+            </div>
+            <div class="p-5">
+              <h3 class="font-display text-lg font-semibold">{{ ing.ingressoNome }}</h3>
+              <p class="mt-1 flex items-center gap-1.5 text-sm text-ink-800/60">
+                <app-icon name="calendar" [size]="16" />
+                Visita: {{ ing.dataVisita | dataBr }}
+              </p>
+              <p class="mt-1 flex items-center gap-1.5 text-xs text-ink-800/40">
+                <app-icon name="qr" [size]="14" /> {{ ing.codigo }}
+              </p>
+              <button
+                class="btn-primary btn-sm mt-4 w-full justify-center"
+                (click)="verQr(ing)"
+                [disabled]="ing.status === 'usado'"
+              >
+                <app-icon name="qr" [size]="18" />
+                {{ ing.status === 'usado' ? 'Ingresso utilizado' : 'Ver QR Code' }}
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<!-- Modal QR Code -->
+@if (ingressoSelecionado(); as ing) {
+  <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/80 p-4 backdrop-blur"
+    role="dialog"
+    aria-modal="true"
+    aria-label="QR Code do ingresso {{ ing.ingressoNome }}"
+    (click)="fecharQr()"
+    (keydown.escape)="fecharQr()"
+  >
+    <div class="card max-w-sm p-6 text-center" (click)="$event.stopPropagation()">
+      <h3 class="font-display text-xl font-bold">{{ ing.ingressoNome }}</h3>
+      <p class="mt-1 text-sm text-ink-800/60">Visita: {{ ing.dataVisita | dataBr }}</p>
+      <div class="mt-4 rounded-2xl bg-white p-4">
+        @if (temQrValido(ing)) {
+          <img [src]="getQrSafe(ing)" [alt]="'QR Code do ingresso ' + ing.codigo" class="mx-auto h-48 w-48" />
+        } @else {
+          <div class="mx-auto grid h-48 w-48 place-items-center text-sm text-ink-800/40">
+            QR Code indisponível
+          </div>
+        }
+      </div>
+      <p class="mt-4 font-mono text-sm text-ink-800/50">{{ ing.codigo }}</p>
+      <p class="mt-2 text-xs text-ink-800/40">Apresente este QR Code na entrada do parque.</p>
+      <button class="btn-outline btn-sm mt-4" (click)="fecharQr()">Fechar</button>
+    </div>
+  </div>
+}

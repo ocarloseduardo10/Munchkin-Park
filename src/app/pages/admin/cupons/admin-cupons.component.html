@@ -1,0 +1,94 @@
+<div class="space-y-6">
+  <div>
+    <h1 class="font-display text-2xl font-bold text-ink-800 sm:text-3xl">Cupons</h1>
+    <p class="text-sm text-ink-800/60">Gerencie cupons de desconto da loja.</p>
+  </div>
+
+  <!-- Formulário de criação -->
+  <div class="rounded-2xl bg-white p-5 shadow-card">
+    <h2 class="mb-4 font-display text-lg font-semibold text-ink-800">Novo cupom</h2>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <label class="space-y-1">
+        <span class="text-sm font-medium text-ink-700">Código</span>
+        <input class="field" placeholder="EX: PROMO10" [value]="form().codigo" (input)="setCampo('codigo', $any($event.target).value)" />
+      </label>
+      <label class="space-y-1">
+        <span class="text-sm font-medium text-ink-700">Tipo</span>
+        <select class="field" [value]="form().tipo" (change)="setCampo('tipo', $any($event.target).value)">
+          <option value="percentual">Percentual (%)</option>
+          <option value="fixo">Fixo (R$)</option>
+        </select>
+      </label>
+      <label class="space-y-1">
+        <span class="text-sm font-medium text-ink-700">{{ form().tipo === 'percentual' ? 'Desconto (%)' : 'Valor (R$)' }}</span>
+        <input class="field" type="number" [step]="form().tipo === 'percentual' ? 1 : 0.01" [value]="form().valor" (input)="setNumero('valor', $any($event.target).value)" />
+      </label>
+      <label class="space-y-1">
+        <span class="text-sm font-medium text-ink-700">Subtotal mínimo (R$)</span>
+        <input class="field" type="number" step="0.01" [value]="form().minimoSubtotal" (input)="setNumero('minimoSubtotal', $any($event.target).value)" />
+      </label>
+      <label class="space-y-1">
+        <span class="text-sm font-medium text-ink-700">Válido até (opcional)</span>
+        <input class="field" type="date" [value]="form().validoAte" (input)="setCampo('validoAte', $any($event.target).value)" />
+      </label>
+      <div class="flex items-end">
+        <button class="btn-primary" [disabled]="enviando()" (click)="criar()">
+          <app-icon name="plus" [size]="18" /> {{ enviando() ? 'Salvando...' : 'Criar cupom' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lista -->
+  <div class="overflow-hidden rounded-2xl bg-white shadow-card">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-ink-800/5 text-ink-700">
+          <tr>
+            <th class="px-4 py-3 font-semibold">Código</th>
+            <th class="px-4 py-3 font-semibold">Tipo</th>
+            <th class="px-4 py-3 font-semibold">Valor</th>
+            <th class="px-4 py-3 font-semibold">Mínimo</th>
+            <th class="px-4 py-3 font-semibold">Válido até</th>
+            <th class="px-4 py-3 font-semibold">Status</th>
+            <th class="px-4 py-3 text-right font-semibold">Ações</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-ink-800/5">
+          @for (c of cupons(); track c.id) {
+            <tr class="transition hover:bg-ink-800/[0.03]">
+              <td class="px-4 py-3 font-medium text-ink-800">{{ c.codigo }}</td>
+              <td class="px-4 py-3 text-ink-800/70">{{ c.tipo === 'percentual' ? 'Percentual' : 'Fixo' }}</td>
+              <td class="px-4 py-3 font-semibold text-brand-600">{{ c.tipo === 'percentual' ? c.valor + '%' : (c.valor | real) }}</td>
+              <td class="px-4 py-3 text-ink-800/70">{{ c.minimoSubtotalCentavos | real }}</td>
+              <td class="px-4 py-3 text-ink-800/70">{{ c.validoAte ?? '—' }}</td>
+              <td class="px-4 py-3">
+                <button class="chip" [class]="c.ativo ? 'bg-emerald-500/15 text-emerald-600' : 'bg-ink-800/10 text-ink-800/50'" (click)="toggleAtivo(c)">
+                  {{ c.ativo ? 'Ativo' : 'Inativo' }}
+                </button>
+              </td>
+              <td class="px-4 py-3">
+                <div class="flex items-center justify-end gap-1">
+                  <button class="grid h-9 w-9 place-items-center rounded-lg text-red-500 transition hover:bg-red-500/10" (click)="alvoRemocao.set(c)" aria-label="Excluir">
+                    <app-icon name="trash" [size]="18" />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7" class="px-4 py-12 text-center text-ink-800/40">{{ carregando() ? 'Carregando...' : 'Nenhum cupom cadastrado.' }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<app-confirm-dialog
+  [aberto]="alvoRemocao() !== null"
+  titulo="Excluir cupom"
+  [mensagem]="alvoRemocao() ? 'Excluir o cupom ' + alvoRemocao()!.codigo + '?' : ''"
+  textoConfirmar="Excluir"
+  (confirmar)="confirmarRemocao()"
+  (cancelar)="cancelarRemocao()"
+/>

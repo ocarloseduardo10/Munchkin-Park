@@ -1,0 +1,122 @@
+<app-page-hero
+  etiqueta="Bilhetes"
+  titulo="Ingressos"
+  subtitulo="Escolha o melhor dia para sua visita. Ingressos digitais com QR Code."
+  [imgBg]="'img/imagens/compraringresso.jpg'"
+/>
+
+<section class="bg-cream py-14 sm:py-20">
+  <div class="container-app">
+    <!-- Aviso do dia -->
+    <div class="mb-8 flex flex-col items-center justify-between gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-5 text-center sm:flex-row sm:text-left">
+      <p class="flex items-center gap-2 text-sm font-medium text-brand-700">
+        <app-icon name="calendar" [size]="20" />
+        @if (nomeDia()) {
+          Hoje é {{ nomeDia() }}.
+          @if (tipoHoje(); as t) {
+            @if (t === 'dia_util') { Aproveite o preço de dia de semana! }
+            @else { Preço de fim de semana em vigor. }
+          } @else {
+            Ingressos válidos para Quarta a Sexta (dia de semana) ou Sábado e Domingo (fim de semana).
+          }
+        } @else {
+          Carregando data...
+        }
+      </p>
+    </div>
+
+    <!-- Seleção de data -->
+    <div class="mb-8 rounded-2xl bg-white p-5">
+      <label class="field-label" for="dataVisita">Data da visita</label>
+      <input
+        id="dataVisita"
+        type="date"
+        class="field max-w-xs"
+        [value]="dataSelecionada()"
+        (input)="setDataVisita($any($event.target).value)"
+        [min]="dataSelecionada()"
+      />
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2">
+      @for (ing of ingressos(); track ing.id) {
+        <article
+          class="card relative flex flex-col overflow-hidden"
+          [class.ring-2]="tipoHoje() === ing.tipo"
+          [class.ring-brand-500]="tipoHoje() === ing.tipo"
+        >
+          @if (tipoHoje() === ing.tipo) {
+            <span class="chip absolute right-4 top-4 z-10 bg-brand-500 text-white">
+              <app-icon name="sparkles" [size]="12" /> Válido hoje
+            </span>
+          }
+          <div class="relative aspect-[16/9] overflow-hidden">
+            <img [src]="ing.img" [alt]="ing.nome" class="h-full w-full object-cover" loading="lazy" />
+            <div class="absolute inset-0 bg-gradient-to-t from-ink-900/80 to-transparent"></div>
+            <div class="absolute bottom-4 left-5 right-5 text-white">
+              <span class="chip bg-white/20 backdrop-blur">{{ ing.tipo === 'dia_util' ? 'Dia de semana' : 'Fim de semana' }}</span>
+              <p class="mt-2 font-display text-xl font-bold">{{ ing.nome }}</p>
+            </div>
+          </div>
+          <div class="flex flex-1 flex-col p-6">
+            <p class="text-sm text-ink-800/70">{{ ing.descricao }}</p>
+            <p class="mt-3 flex items-center gap-2 text-sm font-medium text-magic-600">
+              <app-icon name="check-circle" [size]="16" /> {{ ing.validoDias }}
+            </p>
+            <div class="mt-4 flex items-end justify-between">
+              <div>
+                <p class="text-xs uppercase tracking-wide text-ink-800/40">Preço</p>
+                <p class="font-display text-3xl font-bold text-brand-600">{{ ing.precoCentavos | real }}</p>
+              </div>
+            </div>
+
+            <!-- Quantidade -->
+            <div class="mt-4 flex items-center gap-3">
+              <span class="text-sm font-medium text-ink-800/60">Quantidade:</span>
+              <div class="flex items-center gap-2">
+                <button
+                  class="grid h-8 w-8 place-items-center rounded-lg border border-ink-800/15 text-ink-700 hover:bg-ink-800/5"
+                  (click)="setQuantidade(ing.id, getQuantidade(ing.id) - 1)"
+                  aria-label="Diminuir"
+                >
+                  <app-icon name="minus" [size]="14" />
+                </button>
+                <span class="w-10 text-center font-semibold">{{ getQuantidade(ing.id) }}</span>
+                <button
+                  class="grid h-8 w-8 place-items-center rounded-lg border border-ink-800/15 text-ink-700 hover:bg-ink-800/5"
+                  (click)="setQuantidade(ing.id, getQuantidade(ing.id) + 1)"
+                  aria-label="Aumentar"
+                >
+                  <app-icon name="plus" [size]="14" />
+                </button>
+              </div>
+            </div>
+
+            <!-- v3.7: ingresso vai para o CARRINHO — checkout único em /carrinho -->
+            <button
+              type="button"
+              class="btn-cta mt-5 w-full justify-center"
+              (click)="adicionarAoCarrinho(ing.id)"
+            >
+              <app-icon name="cart" [size]="18" /> Adicionar ao carrinho ({{ (ing.precoCentavos * getQuantidade(ing.id)) | real }})
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+
+    <div class="mt-10 rounded-2xl bg-white p-6 text-sm text-ink-800/70 sm:p-8">
+      <h3 class="font-display text-lg font-semibold text-ink-800">Como funciona</h3>
+      <ul class="mt-3 space-y-2">
+        <li class="flex items-start gap-2"><app-icon name="check" [size]="18" class="mt-0.5 text-cta-600" /> Escolha o tipo de ingresso e a data da sua visita.</li>
+        <li class="flex items-start gap-2"><app-icon name="check" [size]="18" class="mt-0.5 text-cta-600" /> O preço é validado no servidor — você paga o valor correto.</li>
+        <li class="flex items-start gap-2"><app-icon name="check" [size]="18" class="mt-0.5 text-cta-600" /> Receba ingressos digitais com QR Code exclusivo.</li>
+        <li class="flex items-start gap-2"><app-icon name="check" [size]="18" class="mt-0.5 text-cta-600" /> Apresente o QR Code na entrada do parque.</li>
+      </ul>
+      <div class="mt-5 flex gap-3">
+        <a routerLink="/brinquedos" class="btn-outline btn-sm">Ver brinquedos <app-icon name="arrow-right" [size]="16" /></a>
+        <a routerLink="/meus-ingressos" class="btn-outline btn-sm">Meus ingressos <app-icon name="qr" [size]="16" /></a>
+      </div>
+    </div>
+  </div>
+</section>

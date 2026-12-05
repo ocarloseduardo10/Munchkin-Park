@@ -147,14 +147,10 @@ só após confirmação financeira. Reembolso devolve estoque.
 | Arquivo | Cobre |
 | --- | --- |
 | `setup.ts` | App de teste isolada, cria admin/usuarios, helpers de login |
-| `integration.test.ts` | Auth, CRUDs, autorização, pedidos, estoque, contato |
-| `security.test.ts` | Escalonamento de privilégio, tipos de token, cookies httpOnly |
-| `payments.test.ts` | Webhooks, assinaturas, reembolsos, QR codes |
-| `financial.test.ts` | Consistência financeira (centavos inteiros) |
-| `concurrency.test.ts` | Compras simultâneas, estoque, escritas concorrentes |
-| `dashboard.test.ts` | Faturamento apenas de pedidos pagos (regressão) |
+| `integration.test.ts` | 31 casos: auth, CRUDs, autorização, pedidos, estoque |
+| `payments.test.ts` | 14 casos: webhooks, assinaturas, reembolsos, QR codes |
 
-Total atual: **134 testes** em 6 arquivos. Rodar: `npm test` (Vitest) · `npm run test:coverage`.
+Rodar: `npm test` (Vitest) · `npm run test:coverage`.
 
 ## 8. Anti-spam / anti-phishing do formulário de contato
 
@@ -170,9 +166,9 @@ rate limit 5/h por IP, mensagem e e-mail criptografados em repouso.
 ## 9. Comandos essenciais
 
 ```bash
-npm ci                        # instala dependências (Node >= 22.16.0)
+npm ci                        # instala dependências (Node >= 22.22.3)
 npm run type-check             # tsc --noEmit
-npm test                      # Vitest (134 testes)
+npm test                      # Vitest (45 testes)
 npm run build                 # build SSR + prerender → dist/
 node scripts/seed.mjs         # cria admin (defina MP_ADMIN_PASSWORD)
 npm run serve:ssr:munchkin-park   # sobe dist/server/server.mjs (porta 4000)

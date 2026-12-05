@@ -1,0 +1,110 @@
+<div class="space-y-6">
+  <div>
+    <h1 class="font-display text-2xl font-bold text-ink-800 sm:text-3xl">Manutenção</h1>
+    <p class="text-sm text-ink-800/60">Registre manutenções e inspeções dos brinquedos.</p>
+  </div>
+
+  <!-- Formulário de criação -->
+  <div class="rounded-2xl bg-white p-5 shadow-card">
+    <h2 class="mb-4 font-display text-lg font-semibold text-ink-800">Nova manutenção</h2>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <label class="space-y-1">
+        <span class="text-sm font-medium text-ink-700">Brinquedo</span>
+        <select class="field" [value]="form().brinquedoId" (change)="setBrinquedo($any($event.target).value)">
+          <option [value]="0">Selecione...</option>
+          @for (b of brinquedos(); track b.id) {
+            <option [value]="b.id">{{ b.nome }}</option>
+          }
+        </select>
+      </label>
+      <label class="space-y-1">
+        <span class="text-sm font-medium text-ink-700">Tipo</span>
+        <select class="field" [value]="form().tipo" (change)="setCampo('tipo', $any($event.target).value)">
+          <option value="preventiva">Preventiva</option>
+          <option value="corretiva">Corretiva</option>
+          <option value="inspecao">Inspeção</option>
+        </select>
+      </label>
+      <label class="space-y-1">
+        <span class="text-sm font-medium text-ink-700">Status</span>
+        <select class="field" [value]="form().status" (change)="setCampo('status', $any($event.target).value)">
+          <option value="concluida">Concluída</option>
+          <option value="em_andamento">Em andamento</option>
+          <option value="agendada">Agendada</option>
+        </select>
+      </label>
+      <label class="space-y-1">
+        <span class="text-sm font-medium text-ink-700">Data</span>
+        <input class="field" type="date" [value]="form().data" (input)="setCampo('data', $any($event.target).value)" />
+      </label>
+      <label class="space-y-1">
+        <span class="text-sm font-medium text-ink-700">Responsável</span>
+        <input class="field" [value]="form().responsavel" (input)="setCampo('responsavel', $any($event.target).value)" />
+      </label>
+      <label class="space-y-1">
+        <span class="text-sm font-medium text-ink-700">Próxima inspeção</span>
+        <input class="field" type="date" [value]="form().proximaInspecao" (input)="setCampo('proximaInspecao', $any($event.target).value)" />
+      </label>
+      <label class="space-y-1 sm:col-span-2 lg:col-span-3">
+        <span class="text-sm font-medium text-ink-700">Descrição</span>
+        <input class="field" [value]="form().descricao" (input)="setCampo('descricao', $any($event.target).value)" />
+      </label>
+      <div class="sm:col-span-2 lg:col-span-3">
+        <button class="btn-primary" [disabled]="enviando()" (click)="criar()">
+          <app-icon name="plus" [size]="18" /> {{ enviando() ? 'Salvando...' : 'Registrar manutenção' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lista -->
+  <div class="overflow-hidden rounded-2xl bg-white shadow-card">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-ink-800/5 text-ink-700">
+          <tr>
+            <th class="px-4 py-3 font-semibold">Brinquedo</th>
+            <th class="px-4 py-3 font-semibold">Tipo</th>
+            <th class="px-4 py-3 font-semibold">Status</th>
+            <th class="px-4 py-3 font-semibold">Data</th>
+            <th class="px-4 py-3 font-semibold">Responsável</th>
+            <th class="px-4 py-3 font-semibold">Próx. inspeção</th>
+            <th class="px-4 py-3 text-right font-semibold">Ações</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-ink-800/5">
+          @for (m of ordenadas(); track m.id) {
+            <tr class="transition hover:bg-ink-800/[0.03]">
+              <td class="px-4 py-3 font-medium text-ink-800">{{ nomeBrinquedo(m.brinquedo_id) }}</td>
+              <td class="px-4 py-3 text-ink-800/70">{{ m.tipo }}</td>
+              <td class="px-4 py-3">
+                <span class="chip" [class]="m.status === 'concluida' ? 'bg-emerald-500/15 text-emerald-600' : 'bg-amber-500/15 text-amber-600'">{{ m.status }}</span>
+              </td>
+              <td class="px-4 py-3 text-ink-800/70">{{ m.data }}</td>
+              <td class="px-4 py-3 text-ink-800/70">{{ m.responsavel || '—' }}</td>
+              <td class="px-4 py-3 text-ink-800/70">{{ m.proxima_inspecao ?? '—' }}</td>
+              <td class="px-4 py-3">
+                <div class="flex items-center justify-end gap-1">
+                  <button class="grid h-9 w-9 place-items-center rounded-lg text-red-500 transition hover:bg-red-500/10" (click)="alvoRemocao.set(m)" aria-label="Excluir">
+                    <app-icon name="trash" [size]="18" />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7" class="px-4 py-12 text-center text-ink-800/40">{{ carregando() ? 'Carregando...' : 'Nenhuma manutenção registrada.' }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<app-confirm-dialog
+  [aberto]="alvoRemocao() !== null"
+  titulo="Excluir manutenção"
+  mensagem="Excluir este registro de manutenção?"
+  textoConfirmar="Excluir"
+  (confirmar)="confirmarRemocao()"
+  (cancelar)="cancelarRemocao()"
+/>

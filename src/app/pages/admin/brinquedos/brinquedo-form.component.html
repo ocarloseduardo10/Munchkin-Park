@@ -1,0 +1,87 @@
+<div class="space-y-6">
+  <div class="flex items-center gap-3">
+    <a routerLink="/admin/brinquedos" class="grid h-10 w-10 place-items-center rounded-xl border border-ink-800/15 text-ink-700 transition hover:bg-ink-800/5" aria-label="Voltar">
+      <app-icon name="arrow-right" [size]="20" class="rotate-180" />
+    </a>
+    <div>
+      <h1 class="font-display text-2xl font-bold text-ink-800 sm:text-3xl">
+        {{ editando() ? 'Editar brinquedo' : 'Novo brinquedo' }}
+      </h1>
+      <p class="text-sm text-ink-800/60">{{ editando() ? 'Atualize os dados da atração.' : 'Cadastre uma nova atração no parque.' }}</p>
+    </div>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="salvar()" class="grid gap-6 lg:grid-cols-3" novalidate>
+    <!-- Coluna principal -->
+    <div class="card space-y-5 p-6 sm:p-8 lg:col-span-2">
+      <div>
+        <label class="field-label" for="nome">Nome *</label>
+        <input id="nome" class="field" formControlName="nome" placeholder="Ex.: Montanha Russa" />
+        @if (invalido('nome')) { <p class="mt-1 text-sm text-red-500">Informe o nome (mínimo 2 caracteres).</p> }
+      </div>
+
+      <div>
+        <label class="field-label" for="descricao">Descrição *</label>
+        <textarea id="descricao" class="field min-h-[100px] resize-y" formControlName="descricao" maxlength="255" placeholder="Descreva a atração..."></textarea>
+        @if (invalido('descricao')) { <p class="mt-1 text-sm text-red-500">Descrição obrigatória (até 255 caracteres).</p> }
+      </div>
+
+      <div>
+        <label class="field-label" for="tags">Tags</label>
+        <input id="tags" class="field" formControlName="tags" placeholder="Adrenalina, Família (separadas por vírgula)" />
+        <p class="mt-1 text-xs text-ink-800/50">Separe as tags por vírgula.</p>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="field-label" for="status">Status</label>
+          <select id="status" class="field" formControlName="status">
+            @for (s of statuses; track s) {
+              <option [value]="s">{{ s === 'operante' ? 'Operante' : (s === 'manutencao' ? 'Em manutenção' : 'Em breve') }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="adrenalina">Nível de adrenalina</label>
+          <select id="adrenalina" class="field" formControlName="adrenalina">
+            <option [value]="1">1 — Baixo</option>
+            <option [value]="2">2 — Médio</option>
+            <option [value]="3">3 — Alto</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" for="ultimaManutencao">Última manutenção</label>
+        <input id="ultimaManutencao" type="date" class="field" formControlName="ultimaManutencao" />
+      </div>
+    </div>
+
+    <!-- Coluna lateral: imagem -->
+    <div class="space-y-4">
+      <div class="card p-6">
+        <label class="field-label" for="img">Imagem (URL) *</label>
+        <input id="img" class="field" formControlName="img" placeholder="img/imagens/..." />
+        @if (invalido('img')) { <p class="mt-1 text-sm text-red-500">Informe a URL da imagem.</p> }
+
+        @if (form.controls.img.value) {
+          <div class="mt-4 overflow-hidden rounded-xl border border-ink-800/10">
+            <img [src]="form.controls.img.value" alt="Pré-visualização" class="aspect-[4/3] w-full object-cover" />
+          </div>
+        } @else {
+          <div class="mt-4 grid aspect-[4/3] place-items-center rounded-xl border border-dashed border-ink-800/15 text-ink-800/30">
+            <app-icon name="sparkles" [size]="32" />
+          </div>
+        }
+        <p class="mt-3 text-xs text-ink-800/50">Use um caminho como <code class="rounded bg-ink-800/5 px-1">img/imagens/foto.jpg</code> ou uma URL externa.</p>
+      </div>
+
+      <div class="flex gap-2">
+        <a routerLink="/admin/brinquedos" class="btn-outline flex-1 justify-center">Cancelar</a>
+        <button type="submit" class="btn-primary flex-1 justify-center" [disabled]="enviando()">
+          @if (enviando()) { Salvando... } @else { {{ editando() ? 'Atualizar' : 'Cadastrar' }} }
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
