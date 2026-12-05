@@ -1,0 +1,66 @@
+{
+  "name": "munchkin-park",
+  "version": "3.3.0",
+  "description": "Site oficial do Munchkin Park — Angular 22 (zoneless + SSR/hydration) + Backend Express com auth segura (bcrypt + JWT com rotação + revogação). Banco JSON puro JavaScript (anti-corrupção + transações + lock de processo). Valores monetários em centavos inteiros.",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "dev": "node scripts/dev.mjs",
+    "dev:api": "node dist/munchkin-park/server/server.mjs",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "serve": "node dist/munchkin-park/server/server.mjs",
+    "serve:ssr": "node dist/munchkin-park/server/server.mjs",
+    "serve:ssr:munchkin-park": "node dist/munchkin-park/server/server.mjs",
+    "db:seed": "node scripts/seed.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "type-check": "tsc --noEmit"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "dependencies": {
+    "@angular/common": "22.3.0",
+    "@angular/compiler": "22.3.0",
+    "@angular/core": "22.3.0",
+    "@angular/forms": "22.3.0",
+    "@angular/platform-browser": "22.3.0",
+    "@angular/platform-server": "22.3.0",
+    "@angular/router": "22.3.0",
+    "@angular/ssr": "22.3.0",
+    "bcryptjs": "^2.4.3",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "qrcode": "^1.5.4",
+    "rxjs": "~7.8.2",
+    "tslib": "^2.9.0"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.0",
+    "@angular/cli": "22.3.0",
+    "@angular/compiler-cli": "22.3.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/express": "^5.0.1",
+    "@types/jsonwebtoken": "^9.0.7",
+    "@types/node": "^22.10.0",
+    "@types/qrcode": "^1.5.5",
+    "@types/supertest": "^7.2.1",
+    "postcss": "^8.5.34",
+    "supertest": "^7.3.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "@parcel/watcher@2.6.0": true,
+    "esbuild@0.28.2": true,
+    "lmdb@3.5.9": true,
+    "msgpackr-extract@3.0.7": true
+  }
+}
