@@ -15,13 +15,18 @@ jobs:
         node-version: [22.x]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
           cache: 'npm'
+
+      # O package-lock.json é gerado com npm 11.21.3; o npm embutido no Node
+      # 22.x (10.9.x) enxerga entradas opcionais ausentes e falha no `npm ci`.
+      - name: Alinhar npm ao gerador do lockfile
+        run: npm install -g npm@11.21.3
 
       - name: Install dependencies (lockfile reproduzível)
         run: npm ci
