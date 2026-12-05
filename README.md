@@ -12,6 +12,7 @@ Angular 22 · SSR · Express 5 · Segurança aplicada (bcrypt, JWT com rotação
 [![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)](https://expressjs.com)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38BDF8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Vitest](https://img.shields.io/badge/Vitest-134%20testes-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev)
+[![CI](https://github.com/ocarloseduardo10/Munchkin-Park/actions/workflows/ci.yml/badge.svg)](https://github.com/ocarloseduardo10/Munchkin-Park/actions/workflows/ci.yml)
 [![Licença](https://img.shields.io/badge/Licen%C3%A7a-MIT-yellow)](./LICENSE)
 
 </div>
